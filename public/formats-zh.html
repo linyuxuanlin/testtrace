@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>支持的格式 | TestTrace</title>
+    <meta name="description" content="了解可解析、对比和追溯的记录范围。" />
+    <link rel="canonical" href="https://testtrace.wiki-power.com/formats-zh" />
+    <link rel="alternate" hreflang="en" href="https://testtrace.wiki-power.com/formats" />
+    <link rel="alternate" hreflang="zh-CN" href="https://testtrace.wiki-power.com/formats-zh" />
+    <link rel="icon" href="/icon.svg" />
+    <link rel="stylesheet" href="/docs.css" />
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <a href="/zh" class="brand"><img src="/icon.svg" width="31" height="31" alt="" />TestTrace</a>
+        <nav>
+          <a href="/zh">工作台</a><a href="/guide-zh">指南</a
+          ><a href="/formats-zh" aria-current="page">格式</a>
+        </nav>
+        <a class="locale" href="/formats">English</a>
+      </div>
+    </header>
+    <main>
+      <nav class="toc" aria-label="章节">
+        <a href="#stdf">STDF v4 子集</a><a href="#text">CSV 与串口文本</a><a href="#comparison">运行对比</a
+        ><a href="#evidence">样本与来源</a>
+      </nav>
+      <article class="article">
+        <h1>支持的格式</h1>
+        <p class="lead">了解可解析、对比和追溯的记录范围。</p>
+        <hr />
+        <section id="stdf">
+          <h2>STDF v4 子集</h2>
+          <ul>
+            <li>FAR 校验版本、CPU 类型与记录长度。支持 CPU 1 大端 IEEE 和 CPU 2 小端 IEEE。</li>
+            <li>
+              PIR 和 PRR
+              按测试头与站点关联尝试，回填器件编号、报告状态、分档信息及重测标志。各次重测单独保留。
+            </li>
+            <li>
+              PTR
+              解析测试编号、标志、结果有效性、基础单位、限值与可用的默认元数据。原始读数和可用值分开存储，显示比例不参与运算。
+            </li>
+            <li>FTR 仅读取测试编号、测试头、站点与报告标志，不解读向量、引脚、图样和数组。</li>
+            <li>
+              MIR 前缀提供可用批次与程序信息，DTR
+              提供文本。MPR、PCR、MRR、厂商类型及其他不支持的记录仅保留索引。
+            </li>
+          </ul>
+          <p>
+            截断或格式错误的记录会提供字节偏移诊断。缺少必需记录或 PIR 与 PRR
+            不匹配也会标记。扫描完整不代表所有字段均已解析。
+          </p>
+        </section>
+        <section id="text">
+          <h2>CSV 与串口文本</h2>
+          <p>
+            CSV 需含 test 和 status 列，或明确的 severity 列。可选列包括
+            device、result、low、high、unit、head、site、timestamp 和 message。支持带引号的逗号和跨行字段。
+          </p>
+          <pre>
+device,test,status,result,low,high,unit
+DEMO-1,VREF,FAIL,1.2,0,1,V</pre
+          >
+          <p>文本支持明确的键值对和行首严重级别，可带 ISO 风格的时间戳。</p>
+          <pre>
+2026-12-29T12:00:01Z [ERROR] device=DEMO-1 test=VREF status=FAIL result=1.2 low=0 high=1 unit=V</pre
+          >
+          <p>
+            无结构文本保留索引，不基于零散词语推断状态。文本和 CSV 行号从 1 开始，字符位置基于 UTF-8
+            解码后的字符串。STDF 偏移从 0 开始，包含记录头。
+          </p>
+        </section>
+        <section id="comparison">
+          <h2>运行对比</h2>
+          <p>
+            按记录类别与测试编号或名称匹配，可按测试头与站点细分。单侧存在的组单独标记。失效占比的分母为明确通过和失效的记录数，未知和未执行均排除。中位数差要求单位非空且一致、限值一致、测试标识可比。运行信息冲突或扫描不完整时不进行数值比较。工具不进行跨格式匹配或单位换算，不据此推断显著性或根因。
+          </p>
+        </section>
+        <section id="evidence">
+          <h2>样本与来源</h2>
+          <p>
+            原创合成 STDF 样本在大端与小端均核对全部 107 个事件，串口样本包含 73 个预期事件。解析器参照<a
+              href="https://studylib.net/doc/29138335/stdf-v4-spec"
+              >公开的 Teradyne STDF v4 规范镜像</a
+            >独立开发。样本不包含生产数据，也不代表完整的 STDF 兼容性认证。
+          </p>
+        </section>
+        <p><a href="/zh">返回工作台 →</a></p>
+      </article>
+    </main>
+    <footer>
+      <span>TestTrace · MIT</span><a href="/privacy-zh">隐私</a><a href="/llms.txt">llms.txt</a
+      ><a href="/ai-tool.json">工具规范</a><a href="https://github.com/linyuxuanlin/testtrace">GitHub ↗</a>
+    </footer>
+  </body>
+</html>

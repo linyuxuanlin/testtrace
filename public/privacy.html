@@ -1,1 +1,59 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Privacy | TestTrace</title><meta name="description" content="No upload endpoint, hosted parser or remote AI connection."><link rel="canonical" href="https://testtrace.wiki-power.com/privacy"><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/docs.css"></head><body><header><div class="bar"><a href="/" class="brand"><img src="/icon.svg" width="30" height="30" alt="">TestTrace</a><nav><a href="/">Workspace</a><a href="/zh">中文</a><a href="/guide">Guide</a><a href="/formats">Formats</a></nav></div></header><main><nav class="toc" aria-label="Sections"><a href="#local">Local processing</a><a href="#sensitive">Sharing and AI context</a></nav><article class="article"><p class="eyebrow">PRIVACY / DOCUMENTATION</p><h1>Your test logs remain on your device.</h1><p class="lead">No upload endpoint, hosted parser or remote AI connection.</p><hr><section id="local"><h2>Local processing</h2><p>Browser input stays in memory, analyzed by a local Web Worker. The tool does not send test results, source files, or evidence to a server. Ordinary static hosting may collect aggregate performance or visit measurements, not source artifacts.</p><p>CLI and MCP read only the local file path you explicitly provide and do not modify input. Output files are created without overwrite.</p></section><section id="sensitive"><h2>Sharing and AI context</h2><p>Evidence can contain device identifiers, test names, output values and original lines. Check export content before sharing. Do not send employer or customer confidential information to unauthorized tools. This product does not call an AI model; copy and export are user-controlled. Reset or close the browser to remove the current in-memory workspace.</p></section><p><a href="/">Return to workbench →</a></p></article></main><footer><span>TestTrace / MIT</span><a href="/privacy">Privacy</a><a href="/llms.txt">llms.txt</a><a href="/ai-tool.json">Tool spec</a><a href="https://github.com/linyuxuanlin/testtrace">GitHub</a></footer></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Privacy and sharing | TestTrace</title>
+    <meta name="description" content="Test logs stay on your device. You control what leaves it." />
+    <link rel="canonical" href="https://testtrace.wiki-power.com/privacy" />
+    <link rel="alternate" hreflang="en" href="https://testtrace.wiki-power.com/privacy" />
+    <link rel="alternate" hreflang="zh-CN" href="https://testtrace.wiki-power.com/privacy-zh" />
+    <link rel="icon" href="/icon.svg" />
+    <link rel="stylesheet" href="/docs.css" />
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <a href="/" class="brand"><img src="/icon.svg" width="31" height="31" alt="" />TestTrace</a>
+        <nav><a href="/">Workbench</a><a href="/guide">Guide</a><a href="/formats">Formats</a></nav>
+        <a class="locale" href="/privacy-zh">中文</a>
+      </div>
+    </header>
+    <main>
+      <nav class="toc" aria-label="Sections">
+        <a href="#local">Local processing</a><a href="#sensitive">Sharing and AI context</a>
+      </nav>
+      <article class="article">
+        <h1>Privacy and sharing</h1>
+        <p class="lead">Test logs stay on your device. You control what leaves it.</p>
+        <hr />
+        <section id="local">
+          <h2>Local processing</h2>
+          <p>
+            Browser input stays in memory, analyzed by a local Web Worker. The tool does not send test
+            results, source files, or evidence to a server. Static hosting may collect aggregate performance
+            or visit measurements.
+          </p>
+          <p>
+            CLI and MCP read only the local file path you explicitly provide and do not modify input. Output
+            files are created without overwrite.
+          </p>
+        </section>
+        <section id="sensitive">
+          <h2>Sharing and AI context</h2>
+          <p>
+            Evidence can contain device identifiers, test names, output values and original lines. Check
+            export content before sharing. Do not send employer or customer confidential information to
+            unauthorized tools. TestTrace makes no AI requests. Only you can initiate a copy or export. Reset
+            or close the browser to remove the current in-memory workspace.
+          </p>
+        </section>
+        <p><a href="/">Back to workbench →</a></p>
+      </article>
+    </main>
+    <footer>
+      <span>TestTrace · MIT</span><a href="/privacy">Privacy</a><a href="/llms.txt">llms.txt</a
+      ><a href="/ai-tool.json">Tool spec</a><a href="https://github.com/linyuxuanlin/testtrace">GitHub ↗</a>
+    </footer>
+  </body>
+</html>

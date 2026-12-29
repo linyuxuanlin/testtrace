@@ -1,16 +1,39 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TestTrace — ATE / STDF failure evidence workbench</title><meta name="description" content="Local-first STDF v4 subset, CSV and serial-log analysis. Group explicit failures, compare runs and export reversible AI context with original evidence offsets."><link rel="canonical" href="https://testtrace.wiki-power.com/"><link rel="alternate" hreflang="en" href="https://testtrace.wiki-power.com/"><link rel="alternate" hreflang="zh-CN" href="https://testtrace.wiki-power.com/zh"><meta property="og:title" content="TestTrace — ATE / STDF failure evidence workbench"><meta property="og:description" content="Local-first STDF v4 subset, CSV and serial-log analysis. Group explicit failures, compare runs and export reversible AI context with original evidence offsets."><link rel="icon" href="/icon.svg"><script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"TestTrace","applicationCategory":"DeveloperApplication","operatingSystem":"Web browser or Node.js 22+","url":"https://testtrace.wiki-power.com/","description":"Local evidence-first STDF subset, CSV and serial log analysis","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isAccessibleForFree":true,"softwareVersion":"0.1.0"}</script></head>
-<body><a class="skip" href="#work">Skip to workspace</a><header class="top"><div class="wrap header"><a class="brand" href="/"><img src="/icon.svg" alt="">Test<span>Trace</span></a><nav aria-label="Navigation"><a class="current" href="/">Workbench</a><a href="/guide">Guide</a><a href="/formats">Formats</a></nav><div class="top-right"><span class="local"><i></i>Local processing</span><a class="locale" href="/zh">中文</a><a class="repo" href="https://github.com/linyuxuanlin/testtrace">GitHub ↗</a></div></div></header>
-<main class="wrap" id="work">
-<section class="intro"><div><p class="eyebrow"><span>01</span> / EVIDENCE WORKBENCH</p><h1>Find the failure. Keep the trace.</h1><p>Group reported test failures by item, site and device. Compare two runs, inspect the original record, and produce a compact evidence pack for an AI assistant.</p></div><aside class="intro-badge"><span class="badge">STDF v4 subset</span><span class="badge">CSV</span><span class="badge">Serial text</span><p>No data upload. No judgement of silicon.</p></aside></section>
-<section class="input-deck" aria-label="Input runs"><div class="input-label"><p class="eyebrow">INPUT RUNS</p><span class="label-note">One run, or two for comparison · 25 MB each</span></div><div class="runs">
-<div class="run-card" id="run-a" tabindex="0" role="group" aria-label="Baseline / single run"><div class="run-mark">A</div><div class="run-content"><div class="run-name"><strong>Baseline / single run</strong><span class="tiny">Required</span></div><p id="name-a" class="file-name">Choose a file or drop here</p><div class="file-row"><label for="file-a" class="choose">Choose file ↑</label><input id="file-a" type="file" class="sr" accept=".stdf,.std,.csv,.txt,.log"><label class="sr" for="format-a">Input format</label><select id="format-a"><option value="auto">Auto</option><option value="stdf">STDF</option><option value="csv">CSV</option><option value="text">Text</option></select><button type="button" class="remove" id="remove-a" hidden>Remove</button></div></div></div><div class="run-card" id="run-b" tabindex="0" role="group" aria-label="Candidate run"><div class="run-mark">B</div><div class="run-content"><div class="run-name"><strong>Candidate run</strong><span class="tiny">Optional</span></div><p id="name-b" class="file-name">Choose a file or drop here</p><div class="file-row"><label for="file-b" class="choose">Choose file ↑</label><input id="file-b" type="file" class="sr" accept=".stdf,.std,.csv,.txt,.log"><label class="sr" for="format-b">Input format</label><select id="format-b"><option value="auto">Auto</option><option value="stdf">STDF</option><option value="csv">CSV</option><option value="text">Text</option></select><button type="button" class="remove" id="remove-b" hidden>Remove</button></div></div></div></div><div class="deck-actions"><button id="analyze" class="primary">Analyze evidence <span>→</span></button><button id="sample" class="secondary">Try synthetic runs</button><button id="serial" class="secondary">Serial example</button><button id="cancel" class="secondary" hidden>Cancel</button><button id="reset" class="quiet">Reset</button><p id="status" role="status" aria-live="polite">Choose an input file.</p></div></section>
-<section id="empty" class="empty"><div class="empty-flow" aria-hidden="true"><div class="flow-node"><i>01</i><span>STDF / CSV</span><b></b><b></b></div><div class="flow-connector">→</div><div class="flow-node"><i>02</i><span>GROUP</span><b></b><b></b></div><div class="flow-connector">→</div><div class="flow-node"><i>03</i><span>EVIDENCE</span><b></b><b></b></div></div><h2>From raw results to a short, reversible trace.</h2><p>Try the synthetic 28-device, two-site baseline and candidate runs. They contain injected flags with documented ground truth — not actual production data.</p></section>
-<section id="report" hidden aria-labelledby="report-title">
-<div class="report-head"><div><p class="eyebrow">02 / EVIDENCE REPORT</p><h2 id="report-title">Run evidence</h2><p id="report-context" class="tiny"></p></div><div class="report-actions"><label class="sr" for="active-run">Run to inspect</label><select id="active-run"><option value="a">Run A</option><option value="b">Run B</option></select><button id="copy" class="small">Copy context</button><button id="json" class="small">JSON ↓</button><button id="md" class="small">MD ↓</button></div></div>
-<div id="metrics" class="metrics"></div><p id="coverage" class="coverage"></p>
-<div class="report-workspace"><section class="list-panel"><div class="view-tabs" role="tablist" aria-label="Evidence views"><button data-view="anomalies" role="tab" aria-selected="true">Anomalies</button><button data-view="tests" role="tab" aria-selected="false">Tests</button><button data-view="parts" role="tab" aria-selected="false">Devices</button><button data-view="compare" role="tab" aria-selected="false">Compare</button><button data-view="index" role="tab" aria-selected="false">Index</button><button data-view="diagnostics" role="tab" aria-selected="false">Diagnostics</button></div>
-<div class="list-toolbar"><input id="filter" type="search" placeholder="Filter code, test, site, device…"><select id="scope" aria-label="Group scope" hidden><option value="test">By test</option><option value="site">Test × site</option></select><span id="row-count" class="tiny"></span></div><div id="rows" class="rows"></div><div class="pager"><button id="prev" class="small">Previous</button><span id="pages" class="tiny"></span><button id="next" class="small">Next</button></div></section>
-<aside class="evidence-panel"><p class="eyebrow">ORIGINAL EVIDENCE</p><div id="evidence"><h3>Select an entry.</h3><p>Each row links to the original byte offset or text line. The input is never modified.</p></div></aside></div>
-<details class="limits"><summary>Scope and limitations</summary><ul id="limitations"></ul></details></section>
-<section class="bottom"><div><p class="eyebrow">03 / TRUST</p><h2>Evidence is not a root cause.</h2><p>The parser supports an explicit STDF v4 subset and structured text/CSV. It preserves unparsed indices, flags uncertainty and never treats a missing record as PASS.</p></div><div class="bottom-links"><a href="/formats"><strong>Supported records and formats</strong><span>Known limitations, field semantics and synthetic fixtures →</span></a><a href="/guide"><strong>CLI & local MCP</strong><span>Inspect local files and build AI evidence →</span></a></div></section>
-</main><footer><div class="wrap footer"><span>TestTrace / MIT · Local evidence, no upload</span><div><a href="/formats">Formats</a><a href="/privacy">Privacy</a><a href="/llms.txt">llms.txt</a><a href="/ai-tool.json">MCP</a><a href="https://github.com/linyuxuanlin/testtrace">GitHub ↗</a></div></div></footer><script type="module" src="/src/app.mjs"></script></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>TestTrace | ATE / STDF failure evidence workbench</title>
+    <meta
+      name="description"
+      content="Local-first STDF v4 subset, CSV and serial-log analysis. Group explicit failures, compare runs and export reversible AI context with original evidence offsets."
+    />
+    <link rel="canonical" href="https://testtrace.wiki-power.com/" />
+    <link rel="alternate" hreflang="en" href="https://testtrace.wiki-power.com/" />
+    <link rel="alternate" hreflang="zh-CN" href="https://testtrace.wiki-power.com/zh" />
+    <meta property="og:title" content="TestTrace | ATE / STDF failure evidence workbench" />
+    <meta
+      property="og:description"
+      content="Local-first STDF v4 subset, CSV and serial-log analysis. Group explicit failures, compare runs and export reversible AI context with original evidence offsets."
+    />
+    <link rel="icon" href="/icon.svg" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "TestTrace",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Web browser or Node.js 22+",
+        "url": "https://testtrace.wiki-power.com/",
+        "description": "Local evidence-first STDF subset, CSV and serial log analysis",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "isAccessibleForFree": true,
+        "softwareVersion": "0.1.0"
+      }
+    </script>
+  </head>
+  <body>
+    <!-- workbench -->
+    <script type="module" src="/src/app.mjs"></script>
+  </body>
+</html>

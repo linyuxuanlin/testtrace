@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>隐私与分享 | TestTrace</title>
+    <meta name="description" content="测试日志保留在本机，由你决定分享哪些信息。" />
+    <link rel="canonical" href="https://testtrace.wiki-power.com/privacy-zh" />
+    <link rel="alternate" hreflang="en" href="https://testtrace.wiki-power.com/privacy" />
+    <link rel="alternate" hreflang="zh-CN" href="https://testtrace.wiki-power.com/privacy-zh" />
+    <link rel="icon" href="/icon.svg" />
+    <link rel="stylesheet" href="/docs.css" />
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <a href="/zh" class="brand"><img src="/icon.svg" width="31" height="31" alt="" />TestTrace</a>
+        <nav><a href="/zh">工作台</a><a href="/guide-zh">指南</a><a href="/formats-zh">格式</a></nav>
+        <a class="locale" href="/privacy">English</a>
+      </div>
+    </header>
+    <main>
+      <nav class="toc" aria-label="章节">
+        <a href="#local">本地处理</a><a href="#sensitive">分享与 AI 上下文</a>
+      </nav>
+      <article class="article">
+        <h1>隐私与分享</h1>
+        <p class="lead">测试日志保留在本机，由你决定分享哪些信息。</p>
+        <hr />
+        <section id="local">
+          <h2>本地处理</h2>
+          <p>
+            浏览器输入保存在内存中，由本地 Web Worker
+            分析。工具不会把测试结果、源文件或证据发送到服务器。静态托管服务可能记录汇总的访问或性能信息。
+          </p>
+          <p>CLI 和 MCP 仅读取明确指定的本地文件路径，不修改输入文件。保存输出时不会覆盖已有文件。</p>
+        </section>
+        <section id="sensitive">
+          <h2>分享与 AI 上下文</h2>
+          <p>
+            证据可能包含器件标识、测试名称、数值和原文。分享前请检查导出内容，请勿向未经授权的工具提供机密信息。TestTrace
+            不调用 AI 模型，复制和导出均由你控制。重置或关闭页面可清除内存中的工作区。
+          </p>
+        </section>
+        <p><a href="/zh">返回工作台 →</a></p>
+      </article>
+    </main>
+    <footer>
+      <span>TestTrace · MIT</span><a href="/privacy-zh">隐私</a><a href="/llms.txt">llms.txt</a
+      ><a href="/ai-tool.json">工具规范</a><a href="https://github.com/linyuxuanlin/testtrace">GitHub ↗</a>
+    </footer>
+  </body>
+</html>

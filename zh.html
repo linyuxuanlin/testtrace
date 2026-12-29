@@ -1,16 +1,39 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TestTrace — ATE / STDF 失效证据工作台</title><meta name="description" content="本地分析 STDF v4 子集、CSV 与串口日志。按实际失效信号归并、对比两次运行、保留原始证据位置，导出可复核 AI 上下文。"><link rel="canonical" href="https://testtrace.wiki-power.com/zh"><link rel="alternate" hreflang="en" href="https://testtrace.wiki-power.com/"><link rel="alternate" hreflang="zh-CN" href="https://testtrace.wiki-power.com/zh"><meta property="og:title" content="TestTrace — ATE / STDF 失效证据工作台"><meta property="og:description" content="本地分析 STDF v4 子集、CSV 与串口日志。按实际失效信号归并、对比两次运行、保留原始证据位置，导出可复核 AI 上下文。"><link rel="icon" href="/icon.svg"><script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"TestTrace","applicationCategory":"DeveloperApplication","operatingSystem":"Web browser or Node.js 22+","url":"https://testtrace.wiki-power.com/","description":"Local evidence-first STDF subset, CSV and serial log analysis","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isAccessibleForFree":true,"softwareVersion":"0.1.0"}</script></head>
-<body><a class="skip" href="#work">跳至工作台</a><header class="top"><div class="wrap header"><a class="brand" href="/zh"><img src="/icon.svg" alt="">Test<span>Trace</span></a><nav aria-label="导航"><a class="current" href="/zh">工作台</a><a href="/guide">指南</a><a href="/formats">格式</a></nav><div class="top-right"><span class="local"><i></i>本地处理</span><a class="locale" href="/">English</a><a class="repo" href="https://github.com/linyuxuanlin/testtrace">GitHub ↗</a></div></div></header>
-<main class="wrap" id="work">
-<section class="intro"><div><p class="eyebrow"><span>01</span> / 证据工作台</p><h1>定位失效，保留证据。</h1><p>按测试项、site 和器件归并实际失效记录，对比两次运行、定位原始记录，并为 AI 助手生成可复核的证据包。</p></div><aside class="intro-badge"><span class="badge">STDF v4 子集</span><span class="badge">CSV</span><span class="badge">串口文本</span><p>不上传数据，不代替器件判良。</p></aside></section>
-<section class="input-deck" aria-label="输入运行记录"><div class="input-label"><p class="eyebrow">输入文件</p><span class="label-note">单次分析或对比两次运行 · 每个文件 25 MB</span></div><div class="runs">
-<div class="run-card" id="run-a" tabindex="0" role="group" aria-label="基线 / 单次运行"><div class="run-mark">A</div><div class="run-content"><div class="run-name"><strong>基线 / 单次运行</strong><span class="tiny">必需</span></div><p id="name-a" class="file-name">选择或拖入文件</p><div class="file-row"><label for="file-a" class="choose">选择文件 ↑</label><input id="file-a" type="file" class="sr" accept=".stdf,.std,.csv,.txt,.log"><label class="sr" for="format-a">输入格式</label><select id="format-a"><option value="auto">自动识别</option><option value="stdf">STDF</option><option value="csv">CSV</option><option value="text">文本</option></select><button type="button" class="remove" id="remove-a" hidden>移除</button></div></div></div><div class="run-card" id="run-b" tabindex="0" role="group" aria-label="候选运行"><div class="run-mark">B</div><div class="run-content"><div class="run-name"><strong>候选运行</strong><span class="tiny">可选</span></div><p id="name-b" class="file-name">选择或拖入文件</p><div class="file-row"><label for="file-b" class="choose">选择文件 ↑</label><input id="file-b" type="file" class="sr" accept=".stdf,.std,.csv,.txt,.log"><label class="sr" for="format-b">输入格式</label><select id="format-b"><option value="auto">自动识别</option><option value="stdf">STDF</option><option value="csv">CSV</option><option value="text">文本</option></select><button type="button" class="remove" id="remove-b" hidden>移除</button></div></div></div></div><div class="deck-actions"><button id="analyze" class="primary">开始分析 <span>→</span></button><button id="sample" class="secondary">试用合成运行</button><button id="serial" class="secondary">串口示例</button><button id="cancel" class="secondary" hidden>取消</button><button id="reset" class="quiet">重置</button><p id="status" role="status" aria-live="polite">请选择输入文件。</p></div></section>
-<section id="empty" class="empty"><div class="empty-flow" aria-hidden="true"><div class="flow-node"><i>01</i><span>STDF / CSV</span><b></b><b></b></div><div class="flow-connector">→</div><div class="flow-node"><i>02</i><span>归并</span><b></b><b></b></div><div class="flow-connector">→</div><div class="flow-node"><i>03</i><span>证据</span><b></b><b></b></div></div><h2>从原始记录到可回溯的证据。</h2><p>试用原创合成 28 个器件、双 site 的基线与候选运行。记录包含有固定真值的注入异常，并非生产数据。</p></section>
-<section id="report" hidden aria-labelledby="report-title">
-<div class="report-head"><div><p class="eyebrow">02 / 证据报告</p><h2 id="report-title">运行证据</h2><p id="report-context" class="tiny"></p></div><div class="report-actions"><label class="sr" for="active-run">检查的运行</label><select id="active-run"><option value="a">Run A</option><option value="b">Run B</option></select><button id="copy" class="small">复制上下文</button><button id="json" class="small">JSON ↓</button><button id="md" class="small">MD ↓</button></div></div>
-<div id="metrics" class="metrics"></div><p id="coverage" class="coverage"></p>
-<div class="report-workspace"><section class="list-panel"><div class="view-tabs" role="tablist" aria-label="证据视图"><button data-view="anomalies" role="tab" aria-selected="true">异常</button><button data-view="tests" role="tab" aria-selected="false">测试项</button><button data-view="parts" role="tab" aria-selected="false">器件</button><button data-view="compare" role="tab" aria-selected="false">对比</button><button data-view="index" role="tab" aria-selected="false">原索引</button><button data-view="diagnostics" role="tab" aria-selected="false">诊断</button></div>
-<div class="list-toolbar"><input id="filter" type="search" placeholder="筛选编码、测试项、site、器件…"><select id="scope" aria-label="归并范围" hidden><option value="test">测试项</option><option value="site">测试项 × site</option></select><span id="row-count" class="tiny"></span></div><div id="rows" class="rows"></div><div class="pager"><button id="prev" class="small">上一页</button><span id="pages" class="tiny"></span><button id="next" class="small">下一页</button></div></section>
-<aside class="evidence-panel"><p class="eyebrow">原始证据</p><div id="evidence"><h3>请选择记录。</h3><p>每条记录关联原始 byte offset 或文本行。原始文件不会被修改。</p></div></aside></div>
-<details class="limits"><summary>解析边界</summary><ul id="limitations"></ul></details></section>
-<section class="bottom"><div><p class="eyebrow">03 / 可信度</p><h2>证据不是根因。</h2><p>解析器支持明确的 STDF v4 子集及结构化文本/CSV。保留未解析索引，提示不确定性，不将缺失记录推断为 PASS。</p></div><div class="bottom-links"><a href="/formats"><strong>支持的记录及格式</strong><span>已知边界、字段语义与合成样本 →</span></a><a href="/guide"><strong>命令行与本地 MCP</strong><span>检查本地文件并生成 AI 证据 →</span></a></div></section>
-</main><footer><div class="wrap footer"><span>TestTrace / MIT · 本地证据，不上传</span><div><a href="/formats">格式</a><a href="/privacy">隐私</a><a href="/llms.txt">llms.txt</a><a href="/ai-tool.json">MCP</a><a href="https://github.com/linyuxuanlin/testtrace">GitHub ↗</a></div></div></footer><script type="module" src="/src/app.mjs"></script></body></html>
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>TestTrace | ATE / STDF 失效证据工作台</title>
+    <meta
+      name="description"
+      content="本地分析 STDF v4 子集、CSV 与串口日志。按实际失效信号归并、对比两次运行、保留原始证据位置，导出可复核 AI 上下文。"
+    />
+    <link rel="canonical" href="https://testtrace.wiki-power.com/zh" />
+    <link rel="alternate" hreflang="en" href="https://testtrace.wiki-power.com/" />
+    <link rel="alternate" hreflang="zh-CN" href="https://testtrace.wiki-power.com/zh" />
+    <meta property="og:title" content="TestTrace | ATE / STDF 失效证据工作台" />
+    <meta
+      property="og:description"
+      content="本地分析 STDF v4 子集、CSV 与串口日志。按实际失效信号归并、对比两次运行、保留原始证据位置，导出可复核 AI 上下文。"
+    />
+    <link rel="icon" href="/icon.svg" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "TestTrace",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Web browser or Node.js 22+",
+        "url": "https://testtrace.wiki-power.com/",
+        "description": "Local evidence-first STDF subset, CSV and serial log analysis",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "isAccessibleForFree": true,
+        "softwareVersion": "0.1.0"
+      }
+    </script>
+  </head>
+  <body>
+    <!-- workbench -->
+    <script type="module" src="/src/app.mjs"></script>
+  </body>
+</html>

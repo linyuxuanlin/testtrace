@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>工作台指南 | TestTrace</title>
+    <meta name="description" content="从测试组中的失效标志追溯到原始记录。" />
+    <link rel="canonical" href="https://testtrace.wiki-power.com/guide-zh" />
+    <link rel="alternate" hreflang="en" href="https://testtrace.wiki-power.com/guide" />
+    <link rel="alternate" hreflang="zh-CN" href="https://testtrace.wiki-power.com/guide-zh" />
+    <link rel="icon" href="/icon.svg" />
+    <link rel="stylesheet" href="/docs.css" />
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <a href="/zh" class="brand"><img src="/icon.svg" width="31" height="31" alt="" />TestTrace</a>
+        <nav>
+          <a href="/zh">工作台</a><a href="/guide-zh" aria-current="page">指南</a
+          ><a href="/formats-zh">格式</a>
+        </nav>
+        <a class="locale" href="/guide">English</a>
+      </div>
+    </header>
+    <main>
+      <nav class="toc" aria-label="章节">
+        <a href="#browser">浏览器工作流</a><a href="#sample">复核合成数据</a><a href="#cli">命令行</a
+        ><a href="#mcp">本地 MCP</a>
+      </nav>
+      <article class="article">
+        <h1>工作台指南</h1>
+        <p class="lead">从测试组中的失效标志追溯到原始记录。</p>
+        <hr />
+        <section id="browser">
+          <h2>浏览器工作流</h2>
+          <p>
+            为基线 A 选择文件。需要对比时，再添加候选 B。每个文件上限 25 MB，浏览器通过本地 Web Worker
+            分析。点击“开始分析”，查看测试项、异常、器件、索引或诊断。在“测试项”和“对比”视图中，选择“测试项 ×
+            站点”可按测试头和站点细分。
+          </p>
+          <p>
+            选中一行查看原始证据。点击 A 或 B
+            切换来源，有失效记录时优先定位首条失效。通过箭头可逐条查阅，每次运行内部按源文件顺序排列。索引也包含无法解读的记录。
+          </p>
+          <p>
+            JSON 包含全部解析结果与对比。Markdown 和 AI
+            上下文包含当前运行与对比结果，不受表格筛选影响。复制前请在预览中检查代表性记录、省略范围、标识与原文片段。请保留原始文件以便复核。
+          </p>
+        </section>
+        <section id="sample">
+          <h2>复核合成数据</h2>
+          <p>
+            可在<a href="/zh">工作台</a>运行示例，或下载<a href="/demo-baseline.stdf">基线</a>、<a
+              href="/demo-candidate.stdf"
+              >候选</a
+            >、<a href="/demo-serial.log">串口日志</a>与<a href="/demo-expected.json">预期结果</a>。两个 STDF
+            文件各包含 28 次器件尝试、两个交错站点和六个测试编号。基线没有异常，候选运行有 25 条测试失效、2
+            条未知、1 条未执行。
+          </p>
+          <p>一次尝试可产生多条异常事件。候选 STDF 有 107 个事件，串口样本有 73 个。所有样本均为合成数据。</p>
+        </section>
+        <section id="cli">
+          <h2>命令行</h2>
+          <pre>
+git clone https://github.com/linyuxuanlin/testtrace.git
+cd testtrace
+npm ci
+node bin/testtrace.mjs analyze input.stdf --format context
+node bin/testtrace.mjs compare a.stdf b.stdf --format md
+node bin/testtrace.mjs evidence input.stdf --offset 0 --length 6</pre
+          >
+          <p>
+            使用 <code>--format json</code> 获取完整索引与全部事件。通过
+            <code>--output NEW_FILE</code> 保存，已有文件不会被覆盖，输入内容保持不变。
+          </p>
+        </section>
+        <section id="mcp">
+          <h2>本地 MCP</h2>
+          <pre>{"command":"node","args":["/absolute/path/to/testtrace/bin/mcp.mjs"]}</pre>
+          <p>
+            可用工具包括 <code>analyze_test_log</code>、<code>compare_test_runs</code> 和
+            <code>read_original_evidence</code
+            >。仅提供授权的本地路径，确认接收方获得授权后再分享必要的证据。TestTrace 不会调用 AI 服务。
+          </p>
+        </section>
+        <p><a href="/zh">返回工作台 →</a></p>
+      </article>
+    </main>
+    <footer>
+      <span>TestTrace · MIT</span><a href="/privacy-zh">隐私</a><a href="/llms.txt">llms.txt</a
+      ><a href="/ai-tool.json">工具规范</a><a href="https://github.com/linyuxuanlin/testtrace">GitHub ↗</a>
+    </footer>
+  </body>
+</html>

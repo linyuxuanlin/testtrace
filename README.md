@@ -4,6 +4,8 @@
 
 Evidence-first failure triage for ATE engineers. Analyze selected STDF V4 records, structured CSV, and explicit serial log messages locally. Group failures by test, head/site and device attempt; compare runs; preserve original record locations; export a compact AI context with explicit omissions and full JSON for drill-down. This is not a yield dashboard, device release tool, or root-cause oracle.
 
+**Workbench:** Filter reported failures separately from unknown/not-executed states; compare run-level outcome counts separately from anomaly events; switch original A/B records, view exact byte/line offsets, and inspect every selected record. For verified STDF PTR records, the R*4 measurement bytes are highlighted (both endians). The AI context preview reports omitted group ranges before copying. The interface and guide are available in English and [Chinese](https://testtrace.wiki-power.com/guide-zh).
+
 ## Local CLI and MCP
 
 Requires Node.js 22+.
