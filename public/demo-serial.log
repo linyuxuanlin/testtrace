@@ -1,0 +1,27 @@
+2026-12-29T12:00:00Z [INFO] Demo run starts
+2026-12-29T12:00:01Z [ERROR] device=DEMO-1 test="VREF 1" status=FAIL result=1.2 low=0 high=1 unit=V
+2026-12-29T12:00:02Z [ERROR] device=DEMO-2 test="VREF 2" status=FAIL result=1.2 low=0 high=1 unit=V
+2026-12-29T12:00:03Z [ERROR] device=DEMO-3 test="VREF 3" status=FAIL result=1.2 low=0 high=1 unit=V
+2026-12-29T12:00:04Z [ERROR] device=DEMO-4 test="VREF 0" status=FAIL result=1.2 low=0 high=1 unit=V
+2026-12-29T12:00:05Z [ERROR] device=DEMO-5 test="VREF 1" status=FAIL result=1.2 low=0 high=1 unit=V
+2026-12-29T12:00:06Z [ERROR] device=DEMO-6 test="VREF 2" status=FAIL result=1.2 low=0 high=1 unit=V
+2026-12-29T12:00:07Z [ERROR] device=DEMO-7 test="VREF 3" status=FAIL result=1.2 low=0 high=1 unit=V
+2026-12-29T12:00:08Z [ERROR] device=DEMO-8 test="VREF 0" status=FAIL result=1.2 low=0 high=1 unit=V
+2026-12-29T12:00:09Z [ERROR] device=DEMO-9 test="VREF 1" status=FAIL result=1.2 low=0 high=1 unit=V
+2026-12-29T12:00:10Z [ERROR] device=DEMO-10 test="VREF 2" status=FAIL result=1.2 low=0 high=1 unit=V
+2026-12-29T12:00:11Z [ERROR] device=DEMO-11 test="VREF 3" status=FAIL result=1.2 low=0 high=1 unit=V
+2026-12-29T12:00:12Z [ERROR] device=DEMO-12 test="VREF 0" status=FAIL result=1.2 low=0 high=1 unit=V
+2026-12-29T12:00:13Z [ERROR] device=DEMO-13 test="VREF 1" status=FAIL result=1.2 low=0 high=1 unit=V
+2026-12-29T12:00:14Z [ERROR] device=DEMO-14 test="VREF 2" status=FAIL result=1.2 low=0 high=1 unit=V
+2026-12-29T12:00:15Z [ERROR] device=DEMO-15 test="VREF 3" status=FAIL result=1.2 low=0 high=1 unit=V
+2026-12-29T12:00:16Z [ERROR] device=DEMO-16 test="VREF 0" status=FAIL result=1.2 low=0 high=1 unit=V
+2026-12-29T12:00:17Z [ERROR] device=DEMO-17 test="VREF 1" status=FAIL result=1.2 low=0 high=1 unit=V
+2026-12-29T12:00:18Z [ERROR] device=DEMO-18 test="VREF 2" status=FAIL result=1.2 low=0 high=1 unit=V
+2026-12-29T12:00:19Z [ERROR] device=DEMO-19 test="VREF 3" status=FAIL result=1.2 low=0 high=1 unit=V
+2026-12-29T12:00:20Z [ERROR] device=DEMO-20 test="VREF 0" status=FAIL result=1.2 low=0 high=1 unit=V
+2026-12-29T12:00:21Z [ERROR] device=DEMO-21 test="VREF 1" status=FAIL result=1.2 low=0 high=1 unit=V
+2026-12-29T12:00:22Z [ERROR] device=DEMO-22 test="VREF 2" status=FAIL result=1.2 low=0 high=1 unit=V
+2026-12-29T12:00:23Z [ERROR] device=DEMO-23 test="VREF 3" status=FAIL result=1.2 low=0 high=1 unit=V
+2026-12-29T12:00:24Z [ERROR] device=DEMO-24 test="VREF 0" status=FAIL result=1.2 low=0 high=1 unit=V
+Message reports failover completed successfully (unclassified, no inferred outcome).
+[WARN] device=DEMO-1 message="explicit serial warning"

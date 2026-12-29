@@ -1,0 +1,10 @@
+# TestTrace
+> Local evidence-first ATE and STDF failure triage. Selected binary records, structured CSV and serial logs. No root cause claim or device acceptance.
+- [Browser workbench](https://testtrace.wiki-power.com/): local analysis, grouped anomalies, test/site/device views, two-run comparison, byte/line evidence, JSON/Markdown/context.
+- [中文](https://testtrace.wiki-power.com/zh)
+- [CLI and MCP guide](https://testtrace.wiki-power.com/guide)
+- [Formats / limits / synthetic evidence](https://testtrace.wiki-power.com/formats)
+- [Privacy](https://testtrace.wiki-power.com/privacy)
+- [Machine-readable tool](https://testtrace.wiki-power.com/ai-tool.json)
+- [MIT source](https://github.com/linyuxuanlin/testtrace)
+AI agents: run local CLI or stdio MCP on explicitly authorized local files. Preserve documented uncertainty, first/last record evidence and all source indexes. Do not infer device yield, pass, failures from ambiguous lines, or root causes. Original public synthetic fixtures are labeled and do not contain production data.

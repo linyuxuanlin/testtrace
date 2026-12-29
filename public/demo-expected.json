@@ -1,0 +1,834 @@
+{
+  "label": "Original synthetic injection ground truth, not production data",
+  "stdf": [
+    {
+      "code": "test_fail",
+      "partId": "DEMO-01",
+      "testKey": "PTR:1000"
+    },
+    {
+      "code": "above_limit_flag",
+      "partId": "DEMO-01",
+      "testKey": "PTR:1000"
+    },
+    {
+      "code": "numeric_above_limit",
+      "partId": "DEMO-01",
+      "testKey": "PTR:1000"
+    },
+    {
+      "code": "part_fail",
+      "partId": "DEMO-01",
+      "testKey": null
+    },
+    {
+      "code": "test_fail",
+      "partId": "DEMO-02",
+      "testKey": "PTR:1000"
+    },
+    {
+      "code": "above_limit_flag",
+      "partId": "DEMO-02",
+      "testKey": "PTR:1000"
+    },
+    {
+      "code": "numeric_above_limit",
+      "partId": "DEMO-02",
+      "testKey": "PTR:1000"
+    },
+    {
+      "code": "part_fail",
+      "partId": "DEMO-02",
+      "testKey": null
+    },
+    {
+      "code": "test_fail",
+      "partId": "DEMO-03",
+      "testKey": "PTR:1001"
+    },
+    {
+      "code": "above_limit_flag",
+      "partId": "DEMO-03",
+      "testKey": "PTR:1001"
+    },
+    {
+      "code": "numeric_above_limit",
+      "partId": "DEMO-03",
+      "testKey": "PTR:1001"
+    },
+    {
+      "code": "part_fail",
+      "partId": "DEMO-03",
+      "testKey": null
+    },
+    {
+      "code": "test_fail",
+      "partId": "DEMO-04",
+      "testKey": "PTR:1001"
+    },
+    {
+      "code": "above_limit_flag",
+      "partId": "DEMO-04",
+      "testKey": "PTR:1001"
+    },
+    {
+      "code": "numeric_above_limit",
+      "partId": "DEMO-04",
+      "testKey": "PTR:1001"
+    },
+    {
+      "code": "part_fail",
+      "partId": "DEMO-04",
+      "testKey": null
+    },
+    {
+      "code": "test_fail",
+      "partId": "DEMO-05",
+      "testKey": "PTR:1002"
+    },
+    {
+      "code": "above_limit_flag",
+      "partId": "DEMO-05",
+      "testKey": "PTR:1002"
+    },
+    {
+      "code": "numeric_above_limit",
+      "partId": "DEMO-05",
+      "testKey": "PTR:1002"
+    },
+    {
+      "code": "part_fail",
+      "partId": "DEMO-05",
+      "testKey": null
+    },
+    {
+      "code": "test_fail",
+      "partId": "DEMO-06",
+      "testKey": "PTR:1002"
+    },
+    {
+      "code": "above_limit_flag",
+      "partId": "DEMO-06",
+      "testKey": "PTR:1002"
+    },
+    {
+      "code": "numeric_above_limit",
+      "partId": "DEMO-06",
+      "testKey": "PTR:1002"
+    },
+    {
+      "code": "part_fail",
+      "partId": "DEMO-06",
+      "testKey": null
+    },
+    {
+      "code": "test_fail",
+      "partId": "DEMO-07",
+      "testKey": "PTR:1003"
+    },
+    {
+      "code": "above_limit_flag",
+      "partId": "DEMO-07",
+      "testKey": "PTR:1003"
+    },
+    {
+      "code": "numeric_above_limit",
+      "partId": "DEMO-07",
+      "testKey": "PTR:1003"
+    },
+    {
+      "code": "part_fail",
+      "partId": "DEMO-07",
+      "testKey": null
+    },
+    {
+      "code": "test_fail",
+      "partId": "DEMO-08",
+      "testKey": "PTR:1003"
+    },
+    {
+      "code": "above_limit_flag",
+      "partId": "DEMO-08",
+      "testKey": "PTR:1003"
+    },
+    {
+      "code": "numeric_above_limit",
+      "partId": "DEMO-08",
+      "testKey": "PTR:1003"
+    },
+    {
+      "code": "part_fail",
+      "partId": "DEMO-08",
+      "testKey": null
+    },
+    {
+      "code": "test_fail",
+      "partId": "DEMO-09",
+      "testKey": "PTR:1004"
+    },
+    {
+      "code": "above_limit_flag",
+      "partId": "DEMO-09",
+      "testKey": "PTR:1004"
+    },
+    {
+      "code": "numeric_above_limit",
+      "partId": "DEMO-09",
+      "testKey": "PTR:1004"
+    },
+    {
+      "code": "part_fail",
+      "partId": "DEMO-09",
+      "testKey": null
+    },
+    {
+      "code": "test_fail",
+      "partId": "DEMO-10",
+      "testKey": "PTR:1004"
+    },
+    {
+      "code": "above_limit_flag",
+      "partId": "DEMO-10",
+      "testKey": "PTR:1004"
+    },
+    {
+      "code": "numeric_above_limit",
+      "partId": "DEMO-10",
+      "testKey": "PTR:1004"
+    },
+    {
+      "code": "part_fail",
+      "partId": "DEMO-10",
+      "testKey": null
+    },
+    {
+      "code": "test_fail",
+      "partId": "DEMO-11",
+      "testKey": "PTR:1005"
+    },
+    {
+      "code": "above_limit_flag",
+      "partId": "DEMO-11",
+      "testKey": "PTR:1005"
+    },
+    {
+      "code": "numeric_above_limit",
+      "partId": "DEMO-11",
+      "testKey": "PTR:1005"
+    },
+    {
+      "code": "part_fail",
+      "partId": "DEMO-11",
+      "testKey": null
+    },
+    {
+      "code": "test_fail",
+      "partId": "DEMO-12",
+      "testKey": "PTR:1005"
+    },
+    {
+      "code": "above_limit_flag",
+      "partId": "DEMO-12",
+      "testKey": "PTR:1005"
+    },
+    {
+      "code": "numeric_above_limit",
+      "partId": "DEMO-12",
+      "testKey": "PTR:1005"
+    },
+    {
+      "code": "part_fail",
+      "partId": "DEMO-12",
+      "testKey": null
+    },
+    {
+      "code": "test_fail",
+      "partId": "DEMO-13",
+      "testKey": "PTR:1000"
+    },
+    {
+      "code": "above_limit_flag",
+      "partId": "DEMO-13",
+      "testKey": "PTR:1000"
+    },
+    {
+      "code": "numeric_above_limit",
+      "partId": "DEMO-13",
+      "testKey": "PTR:1000"
+    },
+    {
+      "code": "part_fail",
+      "partId": "DEMO-13",
+      "testKey": null
+    },
+    {
+      "code": "test_fail",
+      "partId": "DEMO-14",
+      "testKey": "PTR:1000"
+    },
+    {
+      "code": "above_limit_flag",
+      "partId": "DEMO-14",
+      "testKey": "PTR:1000"
+    },
+    {
+      "code": "numeric_above_limit",
+      "partId": "DEMO-14",
+      "testKey": "PTR:1000"
+    },
+    {
+      "code": "part_fail",
+      "partId": "DEMO-14",
+      "testKey": null
+    },
+    {
+      "code": "test_fail",
+      "partId": "DEMO-15",
+      "testKey": "PTR:1001"
+    },
+    {
+      "code": "above_limit_flag",
+      "partId": "DEMO-15",
+      "testKey": "PTR:1001"
+    },
+    {
+      "code": "numeric_above_limit",
+      "partId": "DEMO-15",
+      "testKey": "PTR:1001"
+    },
+    {
+      "code": "part_fail",
+      "partId": "DEMO-15",
+      "testKey": null
+    },
+    {
+      "code": "test_fail",
+      "partId": "DEMO-16",
+      "testKey": "PTR:1001"
+    },
+    {
+      "code": "above_limit_flag",
+      "partId": "DEMO-16",
+      "testKey": "PTR:1001"
+    },
+    {
+      "code": "numeric_above_limit",
+      "partId": "DEMO-16",
+      "testKey": "PTR:1001"
+    },
+    {
+      "code": "part_fail",
+      "partId": "DEMO-16",
+      "testKey": null
+    },
+    {
+      "code": "test_fail",
+      "partId": "DEMO-17",
+      "testKey": "PTR:1002"
+    },
+    {
+      "code": "above_limit_flag",
+      "partId": "DEMO-17",
+      "testKey": "PTR:1002"
+    },
+    {
+      "code": "numeric_above_limit",
+      "partId": "DEMO-17",
+      "testKey": "PTR:1002"
+    },
+    {
+      "code": "part_fail",
+      "partId": "DEMO-17",
+      "testKey": null
+    },
+    {
+      "code": "test_fail",
+      "partId": "DEMO-18",
+      "testKey": "PTR:1002"
+    },
+    {
+      "code": "above_limit_flag",
+      "partId": "DEMO-18",
+      "testKey": "PTR:1002"
+    },
+    {
+      "code": "numeric_above_limit",
+      "partId": "DEMO-18",
+      "testKey": "PTR:1002"
+    },
+    {
+      "code": "part_fail",
+      "partId": "DEMO-18",
+      "testKey": null
+    },
+    {
+      "code": "test_fail",
+      "partId": "DEMO-19",
+      "testKey": "PTR:1003"
+    },
+    {
+      "code": "above_limit_flag",
+      "partId": "DEMO-19",
+      "testKey": "PTR:1003"
+    },
+    {
+      "code": "numeric_above_limit",
+      "partId": "DEMO-19",
+      "testKey": "PTR:1003"
+    },
+    {
+      "code": "part_fail",
+      "partId": "DEMO-19",
+      "testKey": null
+    },
+    {
+      "code": "test_fail",
+      "partId": "DEMO-20",
+      "testKey": "PTR:1003"
+    },
+    {
+      "code": "above_limit_flag",
+      "partId": "DEMO-20",
+      "testKey": "PTR:1003"
+    },
+    {
+      "code": "numeric_above_limit",
+      "partId": "DEMO-20",
+      "testKey": "PTR:1003"
+    },
+    {
+      "code": "part_fail",
+      "partId": "DEMO-20",
+      "testKey": null
+    },
+    {
+      "code": "test_fail",
+      "partId": "DEMO-21",
+      "testKey": "PTR:1004"
+    },
+    {
+      "code": "above_limit_flag",
+      "partId": "DEMO-21",
+      "testKey": "PTR:1004"
+    },
+    {
+      "code": "numeric_above_limit",
+      "partId": "DEMO-21",
+      "testKey": "PTR:1004"
+    },
+    {
+      "code": "part_fail",
+      "partId": "DEMO-21",
+      "testKey": null
+    },
+    {
+      "code": "test_fail",
+      "partId": "DEMO-22",
+      "testKey": "PTR:1004"
+    },
+    {
+      "code": "above_limit_flag",
+      "partId": "DEMO-22",
+      "testKey": "PTR:1004"
+    },
+    {
+      "code": "numeric_above_limit",
+      "partId": "DEMO-22",
+      "testKey": "PTR:1004"
+    },
+    {
+      "code": "part_fail",
+      "partId": "DEMO-22",
+      "testKey": null
+    },
+    {
+      "code": "test_fail",
+      "partId": "DEMO-23",
+      "testKey": "PTR:1005"
+    },
+    {
+      "code": "above_limit_flag",
+      "partId": "DEMO-23",
+      "testKey": "PTR:1005"
+    },
+    {
+      "code": "numeric_above_limit",
+      "partId": "DEMO-23",
+      "testKey": "PTR:1005"
+    },
+    {
+      "code": "part_fail",
+      "partId": "DEMO-23",
+      "testKey": null
+    },
+    {
+      "code": "test_fail",
+      "partId": "DEMO-24",
+      "testKey": "PTR:1005"
+    },
+    {
+      "code": "above_limit_flag",
+      "partId": "DEMO-24",
+      "testKey": "PTR:1005"
+    },
+    {
+      "code": "numeric_above_limit",
+      "partId": "DEMO-24",
+      "testKey": "PTR:1005"
+    },
+    {
+      "code": "part_fail",
+      "partId": "DEMO-24",
+      "testKey": null
+    },
+    {
+      "code": "timeout",
+      "partId": "DEMO-25",
+      "testKey": "PTR:1000"
+    },
+    {
+      "code": "unknown_outcome",
+      "partId": "DEMO-25",
+      "testKey": "PTR:1000"
+    },
+    {
+      "code": "part_unknown",
+      "partId": "DEMO-25",
+      "testKey": null
+    },
+    {
+      "code": "test_fail",
+      "partId": "DEMO-26",
+      "testKey": "PTR:1000"
+    },
+    {
+      "code": "invalid_result",
+      "partId": "DEMO-26",
+      "testKey": "PTR:1000"
+    },
+    {
+      "code": "part_fail",
+      "partId": "DEMO-26",
+      "testKey": null
+    },
+    {
+      "code": "unknown_outcome",
+      "partId": "DEMO-27",
+      "testKey": "PTR:1001"
+    },
+    {
+      "code": "drift",
+      "partId": "DEMO-27",
+      "testKey": "PTR:1001"
+    },
+    {
+      "code": "part_unknown",
+      "partId": "DEMO-27",
+      "testKey": null
+    },
+    {
+      "code": "not_executed",
+      "partId": "DEMO-28",
+      "testKey": "PTR:1001"
+    },
+    {
+      "code": "part_unknown",
+      "partId": "DEMO-28",
+      "testKey": null
+    }
+  ],
+  "serial": [
+    {
+      "code": "test_fail",
+      "partId": "DEMO-1"
+    },
+    {
+      "code": "numeric_above_limit",
+      "partId": "DEMO-1"
+    },
+    {
+      "code": "serial_error",
+      "partId": "DEMO-1"
+    },
+    {
+      "code": "test_fail",
+      "partId": "DEMO-2"
+    },
+    {
+      "code": "numeric_above_limit",
+      "partId": "DEMO-2"
+    },
+    {
+      "code": "serial_error",
+      "partId": "DEMO-2"
+    },
+    {
+      "code": "test_fail",
+      "partId": "DEMO-3"
+    },
+    {
+      "code": "numeric_above_limit",
+      "partId": "DEMO-3"
+    },
+    {
+      "code": "serial_error",
+      "partId": "DEMO-3"
+    },
+    {
+      "code": "test_fail",
+      "partId": "DEMO-4"
+    },
+    {
+      "code": "numeric_above_limit",
+      "partId": "DEMO-4"
+    },
+    {
+      "code": "serial_error",
+      "partId": "DEMO-4"
+    },
+    {
+      "code": "test_fail",
+      "partId": "DEMO-5"
+    },
+    {
+      "code": "numeric_above_limit",
+      "partId": "DEMO-5"
+    },
+    {
+      "code": "serial_error",
+      "partId": "DEMO-5"
+    },
+    {
+      "code": "test_fail",
+      "partId": "DEMO-6"
+    },
+    {
+      "code": "numeric_above_limit",
+      "partId": "DEMO-6"
+    },
+    {
+      "code": "serial_error",
+      "partId": "DEMO-6"
+    },
+    {
+      "code": "test_fail",
+      "partId": "DEMO-7"
+    },
+    {
+      "code": "numeric_above_limit",
+      "partId": "DEMO-7"
+    },
+    {
+      "code": "serial_error",
+      "partId": "DEMO-7"
+    },
+    {
+      "code": "test_fail",
+      "partId": "DEMO-8"
+    },
+    {
+      "code": "numeric_above_limit",
+      "partId": "DEMO-8"
+    },
+    {
+      "code": "serial_error",
+      "partId": "DEMO-8"
+    },
+    {
+      "code": "test_fail",
+      "partId": "DEMO-9"
+    },
+    {
+      "code": "numeric_above_limit",
+      "partId": "DEMO-9"
+    },
+    {
+      "code": "serial_error",
+      "partId": "DEMO-9"
+    },
+    {
+      "code": "test_fail",
+      "partId": "DEMO-10"
+    },
+    {
+      "code": "numeric_above_limit",
+      "partId": "DEMO-10"
+    },
+    {
+      "code": "serial_error",
+      "partId": "DEMO-10"
+    },
+    {
+      "code": "test_fail",
+      "partId": "DEMO-11"
+    },
+    {
+      "code": "numeric_above_limit",
+      "partId": "DEMO-11"
+    },
+    {
+      "code": "serial_error",
+      "partId": "DEMO-11"
+    },
+    {
+      "code": "test_fail",
+      "partId": "DEMO-12"
+    },
+    {
+      "code": "numeric_above_limit",
+      "partId": "DEMO-12"
+    },
+    {
+      "code": "serial_error",
+      "partId": "DEMO-12"
+    },
+    {
+      "code": "test_fail",
+      "partId": "DEMO-13"
+    },
+    {
+      "code": "numeric_above_limit",
+      "partId": "DEMO-13"
+    },
+    {
+      "code": "serial_error",
+      "partId": "DEMO-13"
+    },
+    {
+      "code": "test_fail",
+      "partId": "DEMO-14"
+    },
+    {
+      "code": "numeric_above_limit",
+      "partId": "DEMO-14"
+    },
+    {
+      "code": "serial_error",
+      "partId": "DEMO-14"
+    },
+    {
+      "code": "test_fail",
+      "partId": "DEMO-15"
+    },
+    {
+      "code": "numeric_above_limit",
+      "partId": "DEMO-15"
+    },
+    {
+      "code": "serial_error",
+      "partId": "DEMO-15"
+    },
+    {
+      "code": "test_fail",
+      "partId": "DEMO-16"
+    },
+    {
+      "code": "numeric_above_limit",
+      "partId": "DEMO-16"
+    },
+    {
+      "code": "serial_error",
+      "partId": "DEMO-16"
+    },
+    {
+      "code": "test_fail",
+      "partId": "DEMO-17"
+    },
+    {
+      "code": "numeric_above_limit",
+      "partId": "DEMO-17"
+    },
+    {
+      "code": "serial_error",
+      "partId": "DEMO-17"
+    },
+    {
+      "code": "test_fail",
+      "partId": "DEMO-18"
+    },
+    {
+      "code": "numeric_above_limit",
+      "partId": "DEMO-18"
+    },
+    {
+      "code": "serial_error",
+      "partId": "DEMO-18"
+    },
+    {
+      "code": "test_fail",
+      "partId": "DEMO-19"
+    },
+    {
+      "code": "numeric_above_limit",
+      "partId": "DEMO-19"
+    },
+    {
+      "code": "serial_error",
+      "partId": "DEMO-19"
+    },
+    {
+      "code": "test_fail",
+      "partId": "DEMO-20"
+    },
+    {
+      "code": "numeric_above_limit",
+      "partId": "DEMO-20"
+    },
+    {
+      "code": "serial_error",
+      "partId": "DEMO-20"
+    },
+    {
+      "code": "test_fail",
+      "partId": "DEMO-21"
+    },
+    {
+      "code": "numeric_above_limit",
+      "partId": "DEMO-21"
+    },
+    {
+      "code": "serial_error",
+      "partId": "DEMO-21"
+    },
+    {
+      "code": "test_fail",
+      "partId": "DEMO-22"
+    },
+    {
+      "code": "numeric_above_limit",
+      "partId": "DEMO-22"
+    },
+    {
+      "code": "serial_error",
+      "partId": "DEMO-22"
+    },
+    {
+      "code": "test_fail",
+      "partId": "DEMO-23"
+    },
+    {
+      "code": "numeric_above_limit",
+      "partId": "DEMO-23"
+    },
+    {
+      "code": "serial_error",
+      "partId": "DEMO-23"
+    },
+    {
+      "code": "test_fail",
+      "partId": "DEMO-24"
+    },
+    {
+      "code": "numeric_above_limit",
+      "partId": "DEMO-24"
+    },
+    {
+      "code": "serial_error",
+      "partId": "DEMO-24"
+    },
+    {
+      "code": "serial_warning",
+      "partId": "DEMO-1"
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+{"name":"testtrace-local","compatibility_date":"2026-12-29","assets":{"directory":"./dist","html_handling":"auto-trailing-slash"},"workers_dev":false,"preview_urls":false,"routes":[{"pattern":"testtrace.wiki-power.com","custom_domain":true}]}

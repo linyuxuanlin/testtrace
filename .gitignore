@@ -1,0 +1,8 @@
+node_modules/
+dist/
+reports/
+playwright-output/
+*.log
+.env*
+.DS_Store
+!public/demo-serial.log
