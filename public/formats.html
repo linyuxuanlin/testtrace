@@ -36,7 +36,8 @@
           <ul>
             <li>
               <strong>FAR</strong> checks the version, CPU type and record length. Supported encodings are CPU
-              1 big-endian IEEE and CPU 2 little-endian IEEE.
+              1 big-endian IEEE and CPU 2 little-endian IEEE. A repeated FAR makes coverage incomplete.
+              The parser retains its declared span and never searches inside it for hidden records.
             </li>
             <li>
               <strong>PIR and PRR</strong> link attempts by head and site. The parser attaches part IDs,
@@ -59,8 +60,10 @@
           </ul>
           <p>
             Malformed or truncated records produce diagnostics with byte offsets. The parser flags unmatched
-            PIR and PRR pairs and missing mandatory record types. A complete scan can still contain undecoded
-            records.
+            PIR and PRR pairs and missing mandatory record types. Unexpected bytes after the last supported
+            field of a fully decoded record make coverage incomplete. The parser keeps the declared record
+            span for inspection. MIR and FTR are intentionally read as prefixes. STDF byte offsets start at
+            zero and include the record header.
           </p>
         </section>
         <section id="text">
@@ -75,26 +78,73 @@ device,test,status,result,low,high,unit
 DEMO-1,VREF,FAIL,1.2,0,1,V</pre
           >
           <p>
-            Text accepts explicit key/value fields and line-leading severity with optional ISO-like timestamp.
+            Serial test lines require <code>test</code> and <code>status</code>. Optional keys are
+            device, head, site, timestamp, severity, message, result, low, high and unit.
+            Each key may appear once, including any timestamp or severity supplied by the prefix.
           </p>
           <pre>
 2026-12-29T12:00:01Z [ERROR] device=DEMO-1 test=VREF status=FAIL result=1.2 low=0 high=1 unit=V</pre
           >
           <p>
-            Unstructured text retains its index without an inferred outcome. Text and CSV lines start at 1.
-            Character positions refer to the decoded UTF-8 string. STDF byte offsets are zero-based and
-            include record header.
+            Separate fields with whitespace and use <code>key=value</code> without spaces around the equals
+            sign. Double-quote values containing whitespace or <code>= | , ; /</code>. Quoted values
+            stay on one line and cannot contain double quotes. A measurement left empty before the next
+            field or at line end counts as blank.
+          </p>
+          <p>
+            Keys and status words are case insensitive. Supported statuses are PASS, PASSED, FAIL, FAILED,
+            ABORT, ABORTED, TIMEOUT, SKIP, SKIPPED, NOT_EXECUTED, UNKNOWN and INVALID.
+            A leading FATAL, ERROR, WARN, WARNING, INFO or DEBUG may have brackets and an ISO-like
+            timestamp before it. Severity messages without test fields may contain free text.
+          </p>
+          <p>
+            Text and CSV line numbers start at 1. Character offsets count UTF-16 code units after UTF-8 decoding.
+            Blanks, lines starting with <code>#</code> or <code>//</code> and recognized severity messages
+            without test fields do not invalidate coverage. CSV comments must follow the header and occupy
+            one unquoted field. Broken quoting stops parsing.
+          </p>
+          <p>
+            A wrong field count, missing test or status, unsupported status, ambiguous token or other unclassified
+            row sets <code>complete</code> to false. The index and diagnostics retain source positions.
+            Severity on the same row cannot supply a missing outcome. Completeness covers the supported
+            schema only. It cannot detect rows absent from the original file.
+          </p>
+          <p>
+            Extra words before or after the assigned status, unknown fields on test lines and repeated
+            nonmeasurement fields leave the outcome unresolved. A malformed or repeated measurement
+            assignment makes coverage incomplete and preserves an unambiguous reported outcome.
+            In <code>test=V status=FAIL result= "INVALID"</code> the misplaced space invalidates the
+            measurement. The explicit failure still counts.
+          </p>
+          <p>
+            Measurements and bounds must round-trip through binary64. Safe integers are accepted.
+            Other decimals may have up to 15 significant digits after removing redundant zeros, with the
+            canonical finite endpoint ±Number.MAX_VALUE retained. Larger integers require explicit positive
+            scientific scaling.
+            Blank or invalid values and inverted bounds produce diagnostics linked to the source. Explicit
+            outcomes still count. With valid field syntax, these defects affect only the groups containing them.
           </p>
         </section>
         <section id="comparison">
           <h2>Run comparison</h2>
           <p>
-            Match by record family and test ID/name, with optional head/site scope. Separate missing and new
-            groups. The fail ratio divides reported failures by known outcomes (pass + fail), excluding
-            unknown and unexecuted tests. Median differences require matching nonempty units, consistent
-            limits and matching test identity. Conflicting run metadata or incomplete scans block numeric
-            comparison. Counts and ratios alone cannot establish statistical significance or cause. No
-            cross-format matching or unit conversion.
+            Match by record family and test ID or name, optionally by head and site. Incomplete coverage in
+            either run or conflicting program metadata blocks all deltas. Uncertain identity, missing groups
+            or unequal record counts also block deltas for that group. ∅ and JSON <code>null</code> mean unavailable.
+          </p>
+          <p>
+            Counts cover recognized records. The observed count change describes reported fail flags only.
+            Fail ratios use known outcomes (pass + fail). Unknown or unexecuted outcomes block ratio and median
+            differences for that group. Two status-only groups can compare flag ratios.
+          </p>
+          <p>
+            For measured groups, both differences require usable readings throughout, one matching nonempty
+            unit and identical finite low and high limits within and across runs, with low ≤ high. Verify
+            decimal readings against the original source. Calculations use floating point. For text and
+            CSV, the parser withholds midpoints and differences between distinct values outside the safe
+            integer range. It also withholds differences that exceed that range. Verify
+            population, conditions and program revision separately. Fewer reported failures alone cannot
+            establish improvement. No unit conversion, significance or cause is inferred.
           </p>
         </section>
         <section id="evidence">

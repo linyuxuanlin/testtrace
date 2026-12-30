@@ -6,6 +6,7 @@ import {
   stateLabel,
   signed,
   failFraction,
+  comparisonNote,
   outcomeLabel,
 } from './display.mjs';
 
@@ -17,7 +18,7 @@ export function columns(view) {
       t('Test / match', '测试项 / 匹配'),
       t('A fail / known', 'A 失效 / 已知'),
       t('B fail / known', 'B 失效 / 已知'),
-      t('Δ fail', '失效差'),
+      t('Δ observed', '观测差'),
     ],
     tests: [
       t('Test item', '测试项'),
@@ -44,7 +45,7 @@ export function filters(view) {
       ['fail', t('Reported fails', '报告失效')],
       ['unknown', t('Unknown / not run', '未知或未执行')],
     );
-    if (view === 'compare') options.push(['review', t('Check match / limits', '核对匹配或限值')]);
+    if (view === 'compare') options.push(['review', t('Check comparison', '核对可比性')]);
   }
   return options;
 }
@@ -71,7 +72,9 @@ export function rowsFor(view, run, comparison, site) {
           group = b || a,
           ok = g.state === 'matched';
         const label = [...new Set([...(a?.testNames || []), ...(b?.testNames || [])])].join(' / ');
-        const state = ok && !g.numericComparable ? t('Check values', '核对数值') : stateLabel(g.state);
+        let state = stateLabel(g.state);
+        if (ok && !g.numericComparable)
+          state = g.ratioComparable ? t('Ratio only', '仅占比') : t('Counts only', '仅计数');
         return {
           raw: g,
           title: group.testKey,
@@ -83,7 +86,7 @@ export function rowsFor(view, run, comparison, site) {
           cells: [
             flagged(a?.counts.fail, failFraction(a)),
             flagged(b?.counts.fail, failFraction(b)),
-            ok ? flagged(g.reportedFailDelta, signed(g.reportedFailDelta)) : cell('∅', 'amber'),
+            g.reportedFailDelta != null ? flagged(g.reportedFailDelta, signed(g.reportedFailDelta)) : cell('∅', 'amber'),
           ],
         };
       });
@@ -159,7 +162,7 @@ export function rowsFor(view, run, comparison, site) {
       return run.diagnostics.map((g) => ({
         raw: g,
         title: g.code,
-        sub: g.message,
+        sub: comparisonNote(g.message),
         cells: [cell(locationOf(g.source), 'amber')],
       }));
   }

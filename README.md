@@ -30,13 +30,33 @@ Tools: analyze_test_log, compare_test_runs, read_original_evidence. Absolute aut
 
 ## Supported formats and semantics
 
-- Uncompressed STDF V4 for CPU_TYPE=1 (big-endian IEEE) or 2 (little-endian IEEE). FAR header length and version checked. CPU 0 and other representations refused.
+- Uncompressed STDF V4 for CPU_TYPE=1 (big-endian IEEE) or 2 (little-endian IEEE). The initial FAR establishes byte order and version. A second FAR makes coverage incomplete. The parser keeps its declared span, skips to that boundary and never searches the payload for another header.
 - FAR, PIR, PRR, PTR, DTR; MIR context prefix and FTR test-number/head/site/flag prefix. Other records including MPR, bin summaries, vector/pin arrays and vendor records retained in index, not interpreted. Missing required records, malformed lengths, unmatched attempts and truncation diagnosed. No unsafe resync. Partial parser, no claim of complete vendor compatibility.
 - PIR and PRR bracket device attempts by head/site, and PRR identity propagates to tests. Retest flags retained; attempts are not deduplicated or converted to actual production yield. Unknown pass/fail is never converted to PASS. PTR uses first-record default metadata where available; base-unit results retained; display scale not multiplied into comparison values.
-- Explicit CSV headers test,status, optional device,result,low,high,unit,head,site,timestamp,severity,message. Quoted fields/multiline supported; malformed rows reported. Or severity-only rows with explicit severity. Text recognizes explicit key=value test/status and line-leading [ERROR]/[WARN]/[FATAL] markers (optional ISO timestamp); unstructured lines retained and not guessed.
+- CSV requires `test,status` columns or a `severity` column. It accepts the optional fields listed below, quoted commas and multiline quoted fields.
 - 25 MB input cap and 150,000 record/line cap, browser Web Worker runs locally with cancellation. No upload endpoint.
 
-See [format notes](https://testtrace.wiki-power.com/formats) for full scope. Numeric differences only when confirmed test labels, same base units and consistent logged limits; no cross-unit conversion, Cpk or statistical inference. Compare flag ratios with denominators, missing/unknown groups, and metadata context.
+### Serial grammar
+
+```text
+2026-12-29T12:00:01Z [ERROR] device=D1 test="VREF 1" status=FAIL result=1.2 low=0 high=1 unit=V
+```
+
+- Test lines require `test` and `status`. Optional keys are `device`, `head`, `site`, `timestamp`, `severity`, `message`, `result`, `low`, `high` and `unit`. Keys and status words are case insensitive. Each field may occur once, including any timestamp or severity supplied by the prefix.
+- Separate assignments with whitespace. Use `key=value` with no spaces around `=`. Enclose values containing whitespace, `=`, `|`, `,`, `;` or `/` in double quotes. Quoted values occupy one line and cannot contain embedded double quotes. An empty measurement before another assignment or at line end is blank.
+- Supported statuses are PASS, PASSED, FAIL, FAILED, ABORT, ABORTED, TIMEOUT, SKIP, SKIPPED, NOT_EXECUTED, UNKNOWN and INVALID. A severity prefix accepts FATAL, ERROR, WARN, WARNING, INFO or DEBUG, optionally bracketed and preceded by an ISO-like timestamp. Severity messages without test fields can contain free text.
+- Extra words on either side of the status, unknown fields on a test line and repeated nonmeasurement fields leave the outcome unresolved. A malformed or repeated measurement assignment makes coverage incomplete and invalidates that field. An independent explicit outcome still counts. For example, `test=V status=FAIL result= "INVALID"` retains the failure and the original line.
+
+### Coverage and comparison
+
+- `complete` describes coverage of the supported parser scope. In CSV and text, a wrong field count, missing or unsupported test/status, ambiguous token or unclassified row makes the run incomplete. Check `diagnostics` and `index` for original locations. Counts reflect recognized records only. Blank lines, explicit comments and recognized severity messages without test fields do not invalidate coverage. Broken CSV quoting fails closed.
+- A recognized outcome survives a bad measurement. Invalid or blank supplied fields and inverted limits carry diagnostics. Per-group `knownCount` counts PASS and FAIL. `reportedFailRatio` describes those known outcomes only. `numeric.usableCount` counts usable readings before checking units and limits.
+- Text and CSV decimals must round-trip through binary64. Safe integers are accepted. Other values have a 15 significant digit limit after stripping redundant zeros, with the canonical finite endpoint ±Number.MAX_VALUE retained. Integers outside the safe range also require explicit positive scientific scaling. Arithmetic uses floating point. Unequal large decimal medians outside the safe integer range have no delta, and unequal middle readings outside that range have no midpoint.
+- At both test and test/site scope, incomplete runs, conflicting program metadata, uncertain identity or unequal group sizes withhold all deltas. Otherwise `reportedFailDelta` counts observed fail flags only, including when other outcomes are unknown. A lower count alone cannot establish improvement.
+- Ratio and median deltas require every status to be known. Measured groups also require usable finite values throughout, one matching nonempty unit and the same finite low and high limits with low ≤ high. Two status-only groups can compare flag ratios. Check `ratioComparable` and `numericComparable` separately. Unavailable deltas are JSON `null` and displayed as ∅. Matching counts and labels cannot establish equivalent populations or detect rows missing from the original file.
+- The JavaScript API accepts integer `maxChars` from 256 through 2,000,000 for `comparisonContext` and from 1,000 through 2,000,000 for `contextPack`. The comparison row budget `maxRows` accepts 0 through 150,000. Invalid budgets throw. Compact comparisons reserve space for coverage warnings and omission counts.
+
+See [format notes](https://testtrace.wiki-power.com/formats) for full scope. No cross-unit conversion, Cpk or statistical inference.
 
 ## Reproducible synthetic verification
 

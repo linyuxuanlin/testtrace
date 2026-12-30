@@ -37,8 +37,10 @@ export async function checkComparison(page, prefix, width) {
   await page.locator('#outcome').selectOption('unknown');
   assert.equal(await page.locator('.table-row').count(), 2);
   await page.locator('#outcome').selectOption('review');
-  assert.equal(await page.locator('.table-row').count(), 0);
-  assert.equal(await evidence.locator('pre').count(), 0);
+  // The first two demo groups contain unknown, invalid or unexecuted results.
+  assert.equal(await page.locator('.table-row').count(), 2);
+  assert.match(await evidence.textContent(), /Δ fail ratio ∅.*Δ median ∅/);
+  assert.equal(await evidence.locator('pre').count(), 1);
   await page.locator('#outcome').selectOption('fail');
   assert.equal(await page.locator('.table-row').count(), 6);
   await page.locator('#active-run').selectOption('a');
@@ -89,6 +91,19 @@ export async function checkInputs(page) {
   await page.locator('#close').click();
   await page.locator('#format-a').selectOption('text');
   assert.equal(await page.locator('#report').isVisible(), false);
+  await page.locator('#reset').click();
+  const prefix = 'test,status,result,unit,low,high\nV,PASS,2,V,0,5\n';
+  await page.locator('#format-a').selectOption('auto');
+  await page.locator('#file-a').setInputFiles(file('base.csv', prefix + 'V,FAIL,4,V,0,5'));
+  await page.waitForFunction(() => !document.querySelector('#file-b').disabled);
+  await page.locator('#file-b').setInputFiles(file('candidate.csv', prefix + 'V,,4,V,0,5'));
+  await page.waitForFunction(() => !document.querySelector('#analyze').disabled);
+  await page.locator('#analyze').click();
+  await page.locator('#report').waitFor();
+  assert.match(await page.locator('#coverage').textContent(), /Incomplete coverage/);
+  assert.match(await page.locator('#evidence').textContent(), /Δ fail ratio ∅.*Δ median ∅/);
+  await page.locator('#tab-diagnostics').click();
+  assert.equal(await page.locator('#evidence pre').textContent(), 'V,,4,V,0,5');
   await page.locator('#reset').click();
   await page.locator('#file-a').setInputFiles(file('empty.csv', ''));
   await page.locator('#status.error').waitFor();

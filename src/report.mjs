@@ -125,7 +125,7 @@ function renderOverview() {
     const undecoded = Object.entries(run.undecoded)
       .map(([key, n]) => key + ' × ' + n)
       .join(', ');
-    const scan = run.complete ? t('Scan complete', '扫描完整') : t('Incomplete scan', '扫描不完整');
+    const scan = run.complete ? t('Supported records scanned', '已扫描支持的记录') : t('Incomplete coverage', '解析不完整');
     const meta = [
       sideName(k),
       formatLabel(run.format),
@@ -177,19 +177,27 @@ function renderOverview() {
   const limitations = t(r.limitations, [
     'STDF v4 仅解析 FAR、PIR、PRR、PTR、DTR 和部分 MIR、FTR。其他记录保留索引。',
     '报告标志与数值差异仅供复核。重测单独计数，不推断根因、良率或器件验收结论。',
-    'CSV 与文本依赖明确的字段和标记。未分类的行保留索引。',
-    '仅在数值可用、单位与限值一致时比较中位数。不进行单位转换或显著性推断。',
+    'CSV 与文本中有无法分类的行时，解析标为不完整。计数仅涵盖已识别的记录。',
+    '仅在所有测量值可用、单位一致且上下限有效并一致时显示中位数。不进行单位转换或显著性推断。',
     '请另存原始文件，以便按偏移或行号核对。',
   ]);
   for (const text of limitations) $('limitations').append(make('p', '', text));
   const coverage = $('coverage');
   coverage.replaceChildren();
+  if (!comparing && keys.some(k => !runs[k].complete))
+    alerts.push(t('Counts cover recognized records only.', '仅统计已识别记录。'));
   if (data.comparison) {
     for (const [i, note] of data.comparison.notes.entries()) {
       $('limitations').append(make('p', '', comparisonNote(note)));
       if (i && comparing) alerts.push(comparisonNote(note));
     }
     const counts = data.comparison.counts;
+    if (comparing && data.comparison.tests.length)
+      coverage.append(make('span', '',
+        t('Comparable test groups · ratio ', '可比测试组 · 占比 ') + counts.ratioComparable +
+        t(' · median ', ' · 中位数 ') + counts.numericComparable +
+        t(' · total ', ' · 总数 ') + data.comparison.tests.length,
+      ));
     if (comparing && (counts.uncertain || counts.new || counts.missing)) {
       alerts.push(
         t('Test groups pending review ', '待核对的测试组 ') +
@@ -206,7 +214,7 @@ function renderOverview() {
     make(
       'span',
       '',
-      (comparing ? 'Δ = B − A. ' : '') +
+      (comparing ? t('Δ observed = B − A reported fail counts only. ', '观测差仅为 B 与 A 报告的失效次数之差。') : '') +
         t(
           'Known = pass + fail. One attempt may produce multiple events. ∅ = unavailable.',
           '已知结果为通过与失效之和。一次尝试可产生多个事件。∅ 表示无可用数据。',

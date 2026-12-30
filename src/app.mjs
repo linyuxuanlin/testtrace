@@ -111,7 +111,9 @@ function run() {
         status(t('', '解析失败，请检查文件内容与格式。') + data.error, true);
         return;
       }
-      status(t('Analysis complete.', '分析完成。'));
+      status(!data.baseline.complete || (data.candidate && !data.candidate.complete)
+        ? t('Incomplete coverage. Review diagnostics.', '解析不完整，请查看诊断。')
+        : t('Analysis complete.', '分析完成。'));
       showReport(data, files);
       $('report-title').focus({ preventScroll: true });
       $('report').scrollIntoView({ block: 'start' });

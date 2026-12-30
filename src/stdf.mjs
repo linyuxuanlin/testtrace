@@ -34,16 +34,18 @@ function readPTR(r){
 function params(f,defaultValues){
  // STDF R*4 values are in base units; scale exponents are display metadata, NOT applied to arithmetic.
  const d=defaultValues||{},o=f.optFlag;
- let unit=f.units===undefined||f.units===''?d.unit:f.units==='\0'?null:f.units;
+ const unit=f.units===undefined||f.units===''?d.unit:f.units==='\0'||!f.units.trim()?null:f.units;
  const resultScale=o===undefined||bit(o,0)?d.resultScale??null:f.resultScale??null;
  let low=null,high=null,lowReason='not logged',highReason='not logged';
  if(o===undefined){low=d.low??null;high=d.high??null;lowReason=d.lowReason||lowReason;highReason=d.highReason||highReason;}
  else {
   if(bit(o,6))lowReason='no low test limit';
   else if(bit(o,4)){low=d.low??null;lowReason=low==null?'default unavailable':'inherited first PTR'}
+  else if(f.rawLow===null)lowReason='nonfinite';
   else if(f.rawLow!=null){low=f.rawLow;lowReason='record'}
   if(bit(o,7))highReason='no high test limit';
   else if(bit(o,5)){high=d.high??null;highReason=high==null?'default unavailable':'inherited first PTR'}
+  else if(f.rawHigh===null)highReason='nonfinite';
   else if(f.rawHigh!=null){high=f.rawHigh;highReason='record'}
  }
  return {unit:unit??null,resultScale,low,high,lowReason,highReason};
@@ -64,13 +66,26 @@ export function parseSTDF(input,{name='input.stdf'}={}){
  function newPart(r,head,site,orphan=false){const p={id:'attempt-'+(++partNo),head,site,partId:null,coordinates:null,start:orphan?null:ref(r),end:null,outcome:'unknown',complete:false,testIndices:[],orphan};parts.push(p);return p}
  for(;offset<bytes.length;){
   if(index.length>=MAX_RECORDS){issue('record_limit','Maximum '+MAX_RECORDS+' record headers reached; remainder not parsed.',null);complete=false;break}
-  if(bytes.length-offset<4){issue('truncated_header','Trailing bytes shorter than an STDF header.',null);complete=false;break}
+  if(bytes.length-offset<4){
+   issue('truncated_header','Trailing bytes shorter than an STDF header.',null,
+    {source:{kind:'byte',offset,length:bytes.length-offset},affectsCompleteness:true});
+   complete=false;
+   break;
+  }
   const len=view.getUint16(offset,little),typ=bytes[offset+2],sub=bytes[offset+3],end=offset+4+len,type=names[typ+':'+sub]||'UNKNOWN '+typ+'/'+sub;
   const rec={index:index.length,offset,length:len+4,payloadLength:len,type,typ,sub,decoded:false};
   if(end>bytes.length){issue('truncated_record','Declared payload extends beyond input; no resynchronization attempted.',rec,{available:bytes.length-offset});index.push({...rec,truncated:true});complete=false;break}
   index.push(rec);typeCounts[type]=(typeCounts[type]||0)+1;const r=new Reader(bytes,offset+4,end,little);
   try{
-   if(type==='FAR'){if(offset!==0)issue('duplicate_far','Unexpected FAR after file start.',rec);else{r.u1();r.u1();rec.decoded=true}}
+   if(type==='FAR'){
+    // Only the first FAR establishes byte order. Keep any later FAR at
+    // its declared boundary, including any bytes hidden in an excess tail.
+    if(offset!==0){
+     issue('duplicate_far','Unexpected FAR after file start.',rec,{affectsCompleteness:true});
+     complete=false;
+    }
+    r.u1();r.u1();rec.decoded=offset===0?true:'partial';
+   }
    else if(type==='MIR'){
     if(metadata.setupTimeRaw!==undefined){issue('duplicate_mir','Multiple MIR records detected; single-lot context is uncertain.',rec);complete=false;}
     metadata.setupTimeRaw=r.u4();metadata.startTimeRaw=r.u4();metadata.station=r.u1();metadata.mode=String.fromCharCode(r.u1());metadata.retestCode=String.fromCharCode(r.u1());metadata.protectionCode=String.fromCharCode(r.u1());metadata.burnTime=r.u2();metadata.commandMode=String.fromCharCode(r.u1());
@@ -94,16 +109,34 @@ export function parseSTDF(input,{name='input.stdf'}={}){
     if(!testMap.has(tk)&&f.name)testMap.set(tk,f.name);
     const label=f.name||testMap.get(tk)||null;
     const test={id:'t'+(tests.length+1),kind:type,key:tk,testNum:f.testNum,testName:label,loggedName:f.name||null,head:f.head,site:f.site,partAttempt:p?.id||null,partId:null,outcome:a.outcome,flags:f.testFlag,paramFlags:f.parmFlag??null,rawValue:f.rawResult??null,value:a.resultUsable?f.rawResult??null:null,resultUsable:a.resultUsable&&f.rawResult!=null,unit:meta.unit,low:meta.low,high:meta.high,limitSources:{low:meta.lowReason||'not applicable',high:meta.highReason||'not applicable'},displayScale:meta.resultScale??null,alarmId:f.alarmId||null,reasons:[...a.reasons],source:ref(rec)};
-    if(type==='PTR'&&f.rawResult===null&&a.resultUsable){test.reasons.push('nonfinite_result');test.resultUsable=false}
-    // Numeric bounds only when usable and both in same normalized units; report discrepancy, never override tester flags.
-    if(test.resultUsable&&test.unit&&test.value!=null){if(test.low!=null&&test.value<test.low&&!bit(f.parmFlag,5))test.reasons.push('numeric_below_limit');if(test.high!=null&&test.value>test.high&&!bit(f.parmFlag,5))test.reasons.push('numeric_above_limit');if(test.low!=null&&test.high!=null&&test.low>test.high)test.reasons.push('inverted_limits')}
+    if(type==='PTR'){
+     const invalid=(code,message)=>{test.reasons.push(code);issue(code,message,rec,{testId:test.id})};
+     if(f.rawResult===null)invalid('nonfinite_result','Nonfinite PTR result.');
+     if(f.units&&!f.units.trim())invalid('blank_unit','The supplied unit is blank.');
+     if(meta.lowReason==='nonfinite')invalid('invalid_low_limit','Nonfinite PTR low limit.');
+     if(meta.highReason==='nonfinite')invalid('invalid_high_limit','Nonfinite PTR high limit.');
+     const inverted=test.low!=null&&test.high!=null&&test.low>test.high;
+     if(inverted)invalid('inverted_limits','Low limit exceeds high limit.');
+     // Numeric discrepancies are observations only. Preserve reported flags and alternate limits.
+     const boundsUsable=!inverted&&meta.lowReason!=='nonfinite'&&meta.highReason!=='nonfinite';
+     if(test.resultUsable&&test.unit?.trim()&&boundsUsable&&!bit(f.parmFlag,5)){
+      if(test.low!=null&&test.value<test.low)test.reasons.push('numeric_below_limit');
+      if(test.high!=null&&test.value>test.high)test.reasons.push('numeric_above_limit');
+     }
+    }
     const unique=[...new Set(test.reasons)];test.reasons=unique;
     if(p)p.testIndices.push(tests.length);else if(a.outcome!=='not_executed'){complete=false;issue('unassociated_test','Test execution outside matching PIR/PRR.',rec);test.reasons.push('unassociated_test')}
     tests.push(test);rec.testId=test.id;rec.decoded=type==='FTR'?'prefix':true;rec.partAttempt=p?.id||null;
     for(const reason of test.reasons)event(reason,reason.replace(/_/g,' '),rec,{testId:test.id,testKey:tk,head:f.head,site:f.site,partAttempt:p?.id||null});
    }else if(type==='DTR'){messages.push({message:r.cn(),source:ref(rec)});rec.decoded=true}
    else {undecoded[type]=(undecoded[type]||0)+1;}
-   if(rec.decoded===true&&r.p!==end){issue('unparsed_record_tail','Supported record has additional unparsed bytes.',rec,{remaining:end-r.p});rec.decoded='partial'}
+   // A full decoder must consume its record. An overstated length can hide
+   // subsequent tests. Keep the declared span without trying to resynchronize.
+   if((rec.decoded===true||rec.decoded==='partial')&&r.p!==end){
+    issue('unparsed_record_tail','Supported record has additional unparsed bytes.',rec,{remaining:end-r.p,affectsCompleteness:true});
+    rec.decoded='partial';
+    complete=false;
+   }
   }catch(e){issue('malformed_record',e.message,rec);rec.decoded=false;complete=false}
   offset=end;
  }

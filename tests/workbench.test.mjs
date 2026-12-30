@@ -138,3 +138,12 @@ test('verified PTR RESULT highlight preserves exact record-relative bytes in bot
   assert.equal(ptrResultRange(bytes.subarray(0,q.source.offset+15),q),null);
  }
 });
+
+test('display keeps distinct readings, limits and the largest finite number visible', async () => {
+  const { number, signed, limits } = await import('../src/display.mjs');
+  assert.equal(number(1.00000001), '1.00000001');
+  assert.equal(signed(1.00000002), '+1.00000002');
+  assert.equal(limits(1.00000001, 1.00000002, 'V'), '1.00000001 … 1.00000002 V');
+  assert.equal(number(Number.MAX_VALUE), String(Number.MAX_VALUE));
+  assert.equal(number(null), '∅');
+});

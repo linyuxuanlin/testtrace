@@ -40,6 +40,8 @@ function comparisonFacts(g, box) {
     x?.numeric.limitPairs
       .map((pair) => limits(...pair, x.numeric.units.join('/') + (x.numeric.unitMissing ? ' ?' : '')))
       .join(', ') || null;
+  const usable = (x) => x ? x.numeric.usableCount + ' / ' + x.total : null;
+  line(t('Usable values / records', '可用值 / 记录数'), usable(a), usable(b));
   line(t('Median', '中位数'), median(a), median(b));
   line(t('Limits', '限值'), bounds(a), bounds(b));
   box.append(table);
@@ -58,7 +60,7 @@ function comparisonFacts(g, box) {
   const issues = [
     g.reason,
     ...(g.numericReasons || []),
-    ...(g.notes || []).filter((x) => !x.startsWith('Unknown/')),
+    ...(g.notes || []),
   ].filter(Boolean);
   if (issues.length) box.append(make('p', 'warning', issues.map(comparisonNote).join(' ')));
 }
@@ -179,6 +181,8 @@ export function inspect(row, view, runs, active, files) {
           failFraction(g) +
           t(' · Unknown or not run ', ' · 未知或未执行 ') +
           unknown(g) +
+          t(' · Usable values ', ' · 可用值 ') +
+          g.numeric.usableCount + ' / ' + g.total +
           t(' · Median ', ' · 中位数 ') +
           number(g.numeric.median) +
           ' ' +
