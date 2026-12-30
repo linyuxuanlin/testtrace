@@ -34,7 +34,7 @@ export const sourceSchema = {
   oneOf: variants,
 };
 
-function sourceRange(source) {
+export function sourceRange(source) {
   const variant = variants.find(v => v.properties.kind.const === source?.kind);
   if (!variant || Array.isArray(source)) throw Error('Unknown source reference');
   const invalid = () => Error('Invalid ' + source.kind + ' source');
@@ -42,7 +42,7 @@ function sourceRange(source) {
   for (const [key, value] of Object.entries(source)) {
     if (!Object.hasOwn(variant.properties, key)) throw invalid();
     const rule = variant.properties[key];
-    if (rule === length && value > MAX_EVIDENCE) throw Error('Evidence slice exceeds limit of ' + MAX_EVIDENCE);
+    if (rule === length && typeof value === 'number' && value > MAX_EVIDENCE) throw Error('Evidence slice exceeds limit of ' + MAX_EVIDENCE);
     if (rule.type === 'integer' && (!Number.isSafeInteger(value) || value < rule.minimum || value > rule.maximum))
       throw invalid();
     if (rule.type === 'string' && typeof value !== 'string') throw invalid();

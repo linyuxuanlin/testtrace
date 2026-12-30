@@ -2,7 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import fs from 'node:fs/promises';
 import path from 'node:path';
+import { evidenceLocal } from '../bin/local.mjs';
 import { analyze, compareRuns, comparisonContext, contextPack, originalEvidence } from '../src/core.mjs';
 
 const candidate = path.resolve('public/demo-candidate.stdf');
@@ -35,6 +37,8 @@ function rpc(calls, error = false) {
     assert.equal(id, i);
     if (!calls[i][0]) return result.tools;
     const text = result.content[0].text;
+    // JSON.parse accepts escaped lone surrogates that strict JSON readers reject.
+    assert.ok(text.isWellFormed(), 'MCP returned an unpaired surrogate');
     assert.equal(!!result.isError, error, JSON.stringify(calls[i]) + ' ' + text.slice(0, 80));
     return text;
   });
@@ -101,6 +105,27 @@ test('multibyte text and multiline CSV use decoded UTF-16 boundaries including i
     assert.deepEqual(sources, [line(prefix.length, fail.length), line(prefix.length + fail.length + 2, bad.length)]);
     roundTrip(input, sources, [fail, bad]);
   }
+});
+
+test('context excerpts keep whole characters within 180 UTF-16 units and cite the entire row', t => {
+  const input = path.join(temporary(t), 'synthetic🧪.log');
+  const start = n => 'ERROR ' + 'x'.repeat(n);
+  for (const [raw, expected] of [
+    [start(173) + '🧪', start(173) + ' [excerpt]'],
+    [start(172) + '🧪', start(172) + '🧪'],
+    [start(172) + '🧪x', start(172) + '🧪 [excerpt]'],
+    [start(174) + '🧪', start(174) + ' [excerpt]'],
+    [(start(173) + '🧪').padEnd(65537, 'x') + '🧪', start(173) + ' [excerpt]'],
+  ]) {
+    writeFileSync(input, raw);
+    const text = context(input);
+    assert.ok(text.includes('File: synthetic🧪.log'));
+    assert.ok(text.includes('; raw: ' + expected + ' |'));
+    assert.deepEqual(refs(text), [line(0, raw.length)]);
+    roundTrip(input, refs(text), [raw]);
+  }
+  assert.deepEqual(rpc([read(input, line(0, 65538)), read(input, line(65538, 1))], true),
+    ['Invalid UTF-16 range', 'Invalid UTF-16 range']);
 });
 
 test('STDF diagnostics cite only actual bytes, including partial payloads and trailing headers', t => {
@@ -198,6 +223,56 @@ test('tools/list describes both closed ranges and the server rejects invalid or 
     ['--offset', '0', '--offset', '1', '--length', '1'], ['--source', JSON.stringify({ ...byte(0, 6), path: candidate })],
     ['--source', JSON.stringify(line(payload.length, 1))]]) {
     assert.equal(run([cli, 'evidence', input, ...args], undefined, 1), '');
+  }
+});
+
+test('malformed source requests fail before stat or read, even on a missing path', async t => {
+  const input = path.join(temporary(t), 'PATH_CANARY.log');
+  const stat = t.mock.method(fs, 'stat');
+  const readFile = t.mock.method(fs, 'readFile');
+  const cases = [
+    [byte(-1, 1), 'Invalid byte source'],
+    [byte(0, { toString: 'ARG_CANARY' }), 'Invalid byte source'],
+    [line(0, 0), 'Invalid line source'],
+    [line(0, 65540), 'Evidence slice exceeds limit of 65539'],
+    [{ ...line(0, 1), path: input }, 'Invalid line source'],
+    [{ kind: 'ARG_CANARY' }, 'Unknown source reference'],
+  ];
+  for (const [source, message] of cases) {
+    await assert.rejects(evidenceLocal(input, source), { message });
+  }
+  assert.equal(stat.mock.callCount(), 0);
+  assert.equal(readFile.mock.callCount(), 0);
+  assert.deepEqual(rpc(cases.map(([s]) => read(input, s)), true), cases.map(([, message]) => message));
+});
+
+test('CLI and MCP failures preserve categories without exposing paths or source arguments', t => {
+  const input = path.join(temporary(t), 'PATH_CANARY.log');
+  const errors = rpc([
+    read(input, byte(0, 1)), read(input + '\0', line(0, 1)),
+    ['analyze_test_log', { input }], ['compare_test_runs', { baseline, candidate: input }],
+  ], true);
+  for (const [i, error] of errors.entries()) {
+    assert.match(error, i === 1 ? /invalid.*path/i : /ENOENT/);
+    assert.ok(!error.includes(path.dirname(input)));
+    assert.doesNotMatch(error, /CANARY/);
+  }
+  for (const [args, category] of [
+    [['evidence', input, '--source', '{"kind":"ARG_CANARY",}'], /Invalid.*JSON/],
+    [['evidence', input, '--source', 'ARG_CANARY'], /Invalid.*JSON/],
+    [['evidence', input, '--source', '--help'], /testtrace evidence/],
+    [['evidence', input, '--source', 'bad', '--ARG_CANARY'], /testtrace evidence/],
+    [['evidence', input, '--offset', '0', '--length', '0'], /Invalid byte source/],
+    [['evidence', input, '--source', JSON.stringify(line(0, 1))], /ENOENT/],
+    [['analyze', input], /ENOENT/],
+    [['analyze', serial, '--output', path.join(input, 'output')], /ENOENT/],
+  ]) {
+    const result = spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8' });
+    assert.equal(result.status, 1);
+    assert.equal(result.stdout, '');
+    assert.match(result.stderr, category);
+    assert.ok(!result.stderr.includes(path.dirname(input)));
+    assert.doesNotMatch(result.stderr, /CANARY/);
   }
 });
 

@@ -134,6 +134,13 @@ const diagnosticExample=d=>d.code+' at '+loc(d.source)+citation(d.source,d);
 const sanitize=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/[\r\n]+/g,' ').replace(/\|/g,'\\|');
 // Keep evidence markers in untrusted names and excerpts distinct from report references.
 const field=value=>sanitize(value).replace(/source=(?=\s*\{)/g,'source&#61;');
+function rawExcerpt(raw){
+ const limit=180;
+ if(raw.length<=limit)return raw;
+ // Keep the UTF-16 budget even when a surrogate pair straddles the cut.
+ const end=raw.codePointAt(limit-1)>0xffff?limit-1:limit;
+ return raw.slice(0,end)+' [excerpt]';
+}
 export function contextPack(run,{maxGroups=35,maxChars=22000,side}={}){
  if(!Number.isInteger(maxGroups)||maxGroups<1||maxGroups>150000||!Number.isInteger(maxChars)||maxChars<1000||maxChars>2_000_000)throw Error('Invalid context budget.');
  const total=run.anomalyGroups.length;
@@ -159,7 +166,7 @@ export function contextPack(run,{maxGroups=35,maxChars=22000,side}={}){
  function representative(event){if(!event)return '∅';const q=tests.get(event.testId),p=parts.get(event.partAttempt);let detail=(event.partId||event.partAttempt||'device unknown');
  if(q){detail+='; '+q.outcome+'; '+(q.testName||q.key);if(q.rawValue!=null)detail+='; '+(q.resultUsable?'value ':'raw (not usable) ')+q.rawValue+' '+(q.unit||'(unit unknown)');if(q.low!=null||q.high!=null)detail+='; limits ['+(q.low??'∅')+', '+(q.high??'∅')+']';if(q.flags!=null)detail+='; flag 0x'+q.flags.toString(16);if(q.paramFlags!=null)detail+='; parm 0x'+q.paramFlags.toString(16)}
  else if(p){detail+='; part '+p.outcome+'; hard bin '+String(p.hardBin??'∅')}
- if(event.source?.raw)detail+='; raw: '+event.source.raw.slice(0,180)+(event.source.raw.length>180?' [excerpt]':'');
+ if(event.source?.raw)detail+='; raw: '+rawExcerpt(event.source.raw);
  return detail
  }
  for(const a of run.anomalyGroups){
