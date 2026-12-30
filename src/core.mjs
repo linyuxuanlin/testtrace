@@ -1,3 +1,5 @@
+import {citation} from './evidence.mjs';
+export {originalEvidence} from './evidence.mjs';
 import {parseSTDF,MAX_BYTES} from './stdf.mjs';import {parseText} from './text.mjs';
 const uniq=a=>[...new Set(a.filter(v=>v!=null&&v!==''))];
 const exceedsPrecision=n=>Math.abs(n)>Number.MAX_SAFE_INTEGER;
@@ -127,24 +129,29 @@ export function compareRuns(baseline,candidate){
  }};
 }
 const loc=x=>x?x.kind==='byte'?'byte '+x.offset+(x.record?' ('+x.record+')':''):'line '+x.line+(x.endLine>x.line?'-'+x.endLine:''):'∅';
+const located=source=>source?loc(source)+citation(source):'∅';
+const diagnosticExample=d=>d.code+' at '+loc(d.source)+citation(d.source,d);
 const sanitize=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/[\r\n]+/g,' ').replace(/\|/g,'\\|');
-export function contextPack(run,{maxGroups=35,maxChars=22000}={}){
+// Keep evidence markers in untrusted names and excerpts distinct from report references.
+const field=value=>sanitize(value).replace(/source=(?=\s*\{)/g,'source&#61;');
+export function contextPack(run,{maxGroups=35,maxChars=22000,side}={}){
  if(!Number.isInteger(maxGroups)||maxGroups<1||maxGroups>150000||!Number.isInteger(maxChars)||maxChars<1000||maxChars>2_000_000)throw Error('Invalid context budget.');
  const total=run.anomalyGroups.length;
  const groupFooter=n=>'\n\nDisplayed '+n+' of '+total+' anomaly groups; omitted '+(total-n)+'. Full JSON retains every parsed anomaly and record index.\n';
  const diagnosticHeader='\n## Parse diagnostics (budget-limited)\n';
  const diagnosticFooter=n=>'Diagnostics omitted '+(run.diagnostics.length-n)+'. Inspect full JSON and original source.\n';
  let body=[
-  '# TestTrace evidence context',
+  '# TestTrace evidence context'+(side==='a'?' (A baseline)':side==='b'?' (B candidate)':''),
   'Format: '+run.format+'; parsed complete: '+run.complete,
   run.complete?'Coverage concerns the supported schema only. Check measurement diagnostics.':'Incomplete coverage. Counts include recognized records only. Deltas withheld.',
   'Counts: '+JSON.stringify(run.summary),
   'Offsets and line numbers refer to the original file. This summary cannot establish cause or acceptance.',
+  'Pass each source JSON to read_original_evidence with the same authorized absolute input.',
  ].join('\n');
  // Reserve both omission counts before adding any user-controlled text.
  const required=groupFooter(0).length+diagnosticHeader.length+diagnosticFooter(0).length;
  const space=maxChars-body.length-required;
- const name=run.name.length<=space?'\nFile: '+sanitize(run.name):'';
+ const name=run.name.length<=space?'\nFile: '+field(run.name):'';
  body+=name&&name.length<=space?name:'\n[File name omitted]';
  const table='\n\n## Repeated anomaly groups\n| Code | Test | Head/site | Count | First | Last | Representative observations |\n|---|---|---|---:|---|---|---|';
  let shown=0;
@@ -152,13 +159,15 @@ export function contextPack(run,{maxGroups=35,maxChars=22000}={}){
  function representative(event){if(!event)return '∅';const q=tests.get(event.testId),p=parts.get(event.partAttempt);let detail=(event.partId||event.partAttempt||'device unknown');
  if(q){detail+='; '+q.outcome+'; '+(q.testName||q.key);if(q.rawValue!=null)detail+='; '+(q.resultUsable?'value ':'raw (not usable) ')+q.rawValue+' '+(q.unit||'(unit unknown)');if(q.low!=null||q.high!=null)detail+='; limits ['+(q.low??'∅')+', '+(q.high??'∅')+']';if(q.flags!=null)detail+='; flag 0x'+q.flags.toString(16);if(q.paramFlags!=null)detail+='; parm 0x'+q.paramFlags.toString(16)}
  else if(p){detail+='; part '+p.outcome+'; hard bin '+String(p.hardBin??'∅')}
- if(event.source.raw)detail+='; raw: '+event.source.raw.slice(0,180)+(event.source.raw.length>180?' [excerpt]':'');
+ if(event.source?.raw)detail+='; raw: '+event.source.raw.slice(0,180)+(event.source.raw.length>180?' [excerpt]':'');
  return detail
  }
  for(const a of run.anomalyGroups){
   if(shown>=maxGroups)break;
   const first=representative(events.get(a.eventIds[0])),last=representative(events.get(a.eventIds.at(-1)));
-  const line=(shown?'':table)+'\n| '+[a.code,a.testKey,a.head+'/'+a.site,a.count,loc(a.first),loc(a.last),a.count===1?first:'first: '+first+'; last: '+last].map(sanitize).join(' | ')+' |';
+  const line=(shown?'':table)+'\n| '+[a.code,field(a.testKey),field(a.head+'/'+a.site),a.count,
+   located(a.first),a.count===1?loc(a.last):located(a.last),
+   field(a.count===1?first:'first: '+first+'; last: '+last)].join(' | ')+' |';
   // Leave room for diagnostics when the anomaly table fills the budget.
   if(body.length+line.length>maxChars-650)break;
   body+=line;
@@ -167,7 +176,7 @@ export function contextPack(run,{maxGroups=35,maxChars=22000}={}){
  body+=groupFooter(shown)+diagnosticHeader;
  let shownDiagnostics=0;
  for(const d of run.diagnostics){
-  const line='- '+sanitize(d.code)+' at '+loc(d.source)+': '+sanitize(d.message)+'\n';
+  const line='- '+sanitize(d.code)+' at '+loc(d.source)+': '+field(d.message)+citation(d.source,d)+'\n';
   if(body.length+line.length+diagnosticFooter(shownDiagnostics+1).length>maxChars)break;
   body+=line;
   shownDiagnostics++;
@@ -177,11 +186,11 @@ export function contextPack(run,{maxGroups=35,maxChars=22000}={}){
 function comparisonTable(c,title,maxRows,maxChars){
  const side=(label,r)=>{
   const d=r.diagnostic;
-  return label+' · '+sanitize(r.name)+' · parsed complete: '+r.complete+' · diagnostics '+r.summary.diagnostics+
-   (d?' (example '+d.code+' at '+loc(d.source)+')':'');
+  return label+' · '+field(r.name)+' · parsed complete: '+r.complete+' · diagnostics '+r.summary.diagnostics+
+   (d?' (example '+diagnosticExample(d)+')':'');
  };
  const observed=g=>g?g.counts.fail+'/'+g.knownCount+'/'+g.total:'absent';
- let out=['',title,side('A',c.baseline),side('B',c.candidate),
+ let out=['',title,side('A baseline',c.baseline),side('B candidate',c.candidate),
   ...c.notes.map(x=>'- '+sanitize(x)),
   'Observed fails / known outcomes / records. Count changes describe flags only. ∅ means unavailable.','',
   '| Test | State | A | B | Observed fail Δ | Ratio Δ | Median Δ | First fail A/B | Comparability |',
@@ -190,9 +199,9 @@ function comparisonTable(c,title,maxRows,maxChars){
  for(const g of c.tests){
   if(shown>=maxRows)break;
   const reason=g.reason||[...g.numericReasons,...g.notes].join(' ')||'Matching units and limits.';
-  const line='\n| '+[g.key,g.state,observed(g.baseline),observed(g.candidate),g.reportedFailDelta??'∅',
-   g.reportedFailRatioDelta??'∅',g.medianDelta==null?'∅':g.medianDelta+' '+g.candidate.numeric.units[0],
-   loc(g.baseline?.firstFail)+' / '+loc(g.candidate?.firstFail),reason].map(sanitize).join(' | ')+' |';
+  const line='\n| '+[field(g.key),g.state,observed(g.baseline),observed(g.candidate),g.reportedFailDelta??'∅',
+   g.reportedFailRatioDelta??'∅',g.medianDelta==null?'∅':g.medianDelta+' '+field(g.candidate.numeric.units[0]),
+   'A '+located(g.baseline?.firstFail)+' / B '+located(g.candidate?.firstFail),field(reason)].join(' | ')+' |';
   if(out.length+line.length>maxChars-150)break;
   out+=line;
   shown++;
@@ -201,13 +210,17 @@ function comparisonTable(c,title,maxRows,maxChars){
  if(out.length+footer.length>maxChars){
   const warning=!c.baseline.complete||!c.candidate.complete?'Incomplete coverage. All deltas withheld.':'Comparison exceeds budget.';
   let compact=warning;
-  for(const [label,run] of [['A',c.baseline],['B',c.candidate]]){
-   const d=run.diagnostic;
-   if(!d)continue;
-   const line='\n'+label+' '+d.code+' at '+loc(d.source);
-   if(compact.length+line.length+footer.length<=maxChars)compact+=line;
+  const sides=[['A',c.baseline],['B',c.candidate]].filter(([,run])=>run.diagnostic);
+  const omitted=n=>n?'\nDiagnostic examples omitted '+n+'.':'';
+  let remaining=sides.length;
+  for(const [label,run] of sides){
+   const line='\n'+label+' '+diagnosticExample(run.diagnostic);
+   if(compact.length+line.length+omitted(remaining-1).length+footer.length<=maxChars){
+    compact+=line;
+    remaining--;
+   }
   }
-  return compact+footer;
+  return compact+omitted(remaining)+footer;
  }
  return out+footer;
 }
@@ -215,14 +228,13 @@ export function comparisonContext(c,{maxRows=20,maxChars=8000}={}){
  if(!Number.isInteger(maxRows)||maxRows<0||maxRows>150000||!Number.isInteger(maxChars)||maxChars<256||maxChars>2_000_000)throw Error('Invalid comparison context budget.');
  return c?comparisonTable(c,'## Comparative context (A → B)',maxRows,maxChars):'';
 }
-export function markdown(run,comparison=null){
- let out=contextPack(run,{maxGroups:150000,maxChars:2_000_000});
- out+='\n## Test groups\n| Test | Executions | Pass | Fail | Unknown | Not executed | First fail | Last fail |\n|---|---:|---:|---:|---:|---:|---|---|\n'+run.testGroups.map(g=>'| '+[g.key,g.total,g.counts.pass,g.counts.fail,g.counts.unknown,g.counts.not_executed,loc(g.firstFail),loc(g.lastFail)].map(sanitize).join(' | ')+' |').join('\n');
+export function markdown(run,comparison=null,side){
+ if(comparison&&!side){
+  if(run.summary===comparison.baseline.summary)side='a';
+  else if(run.summary===comparison.candidate.summary)side='b';
+ }
+ let out=contextPack(run,{maxGroups:150000,maxChars:2_000_000,side});
+ out+='\n## Test groups\n| Test | Executions | Pass | Fail | Unknown | Not executed | First fail | Last fail |\n|---|---:|---:|---:|---:|---:|---|---|\n'+run.testGroups.map(g=>'| '+[field(g.key),g.total,g.counts.pass,g.counts.fail,g.counts.unknown,g.counts.not_executed,located(g.firstFail),located(g.lastFail)].join(' | ')+' |').join('\n');
  if(comparison)out+=comparisonTable(comparison,'## Comparison (baseline → candidate)',Infinity,Infinity);
  return out;
-}
-export function originalEvidence(input,source){
- if(source?.kind==='byte'){const bytes=input instanceof Uint8Array?input:new Uint8Array(input);if(!Number.isInteger(source.offset)||!Number.isInteger(source.length)||source.offset<0||source.length<0||source.offset>bytes.length)throw Error('Invalid byte source');return Array.from(bytes.subarray(source.offset,Math.min(source.offset+source.length,bytes.length))).map(x=>x.toString(16).padStart(2,'0')).join(' ')}
- if(source?.kind==='line'){const text=typeof input==='string'?input:new TextDecoder('utf-8',{fatal:true}).decode(input);if(!Number.isInteger(source.charOffset)||!Number.isInteger(source.charLength)||source.charOffset<0||source.charLength<0||source.charOffset>text.length)throw Error('Invalid line source');return text.slice(source.charOffset,source.charOffset+source.charLength)}
- throw Error('Unknown source reference');
 }

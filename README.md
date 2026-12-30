@@ -15,18 +15,28 @@ git clone https://github.com/linyuxuanlin/testtrace.git
 cd testtrace && npm ci
 node bin/testtrace.mjs analyze public/demo-candidate.stdf --format context
 node bin/testtrace.mjs compare public/demo-baseline.stdf public/demo-candidate.stdf --format md --output comparison.md
-node bin/testtrace.mjs evidence public/demo-candidate.stdf --offset 0 --length 6
+node bin/testtrace.mjs evidence public/demo-candidate.stdf --source '{"kind":"byte","offset":239,"length":53}'
+node bin/testtrace.mjs analyze public/demo-serial.log --format context
+node bin/testtrace.mjs evidence public/demo-serial.log --source '{"kind":"line","charOffset":44,"charLength":99}'
 ```
 
 Use --format json for full record/line index, tests, attempts, anomaly events, diagnostics and summary groups. Context mode lists first/last evidence and explicitly says how many groups were omitted. Source files are not rewritten. Outputs never overwrite existing files.
 
-Local MCP configuration:
+Use an absolute path to the intended checkout in the local MCP configuration. Replace the path below even when the client starts in the project directory.
 
 ```json
 {"command":"node","args":["/absolute/path/to/testtrace/bin/mcp.mjs"]}
 ```
 
-Tools: analyze_test_log, compare_test_runs, read_original_evidence. Absolute authorized local paths only. The user must decide whether a separately configured AI client may receive the exported evidence.
+Call `analyze_test_log` with an authorized absolute `input` path. The default context includes `source=` beside representative observations and diagnostics. Copy the JSON object after that marker unchanged into `read_original_evidence`. For example, the first PRR in the candidate context takes these arguments.
+
+```json
+{"input":"/absolute/path/to/testtrace/public/demo-candidate.stdf","source":{"kind":"byte","offset":239,"length":53}}
+```
+
+- Keep the original file unchanged. In `compare_test_runs`, use the baseline path for A and the candidate path for B, even if the names match. References carry no path or file identity. The user decides which evidence may reach an AI client.
+- STDF offsets count bytes from zero and lengths include the header. The result is hex. The CLI also accepts `--offset 0 --length 6` for a byte range. Text and CSV count UTF-16 code units from zero after UTF-8 decoding and removal of an initial BOM. CRLF counts as two units. A row includes embedded newlines and excludes its final separator.
+- Each read requires one complete range of 1 to 65,539 units inside the input. A truncated record cites only its explicitly available bytes and labels the declared size. Missing spans and oversized rows say why they cannot be read directly. Inspect those locally. Never derive a range from an excerpt or a line number.
 
 ## Supported formats and semantics
 

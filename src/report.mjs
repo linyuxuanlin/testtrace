@@ -369,11 +369,11 @@ $('json').onclick = () => {
   if (data) save(JSON.stringify(data, null, 2), 'testtrace-report.json', 'application/json');
 };
 $('md').onclick = () => {
-  if (data) save(markdown(runs[active], data.comparison), 'testtrace-report.md', 'text/markdown');
+  if (data) save(markdown(runs[active], data.comparison, data.comparison && active), 'testtrace-report.md', 'text/markdown');
 };
 $('preview').onclick = () => {
   const r = runs[active],
-    body = contextPack(r),
+    body = contextPack(r, { side: data.comparison && active }),
     comparison = comparisonContext(data.comparison);
   const budget = $('budget');
   budget.replaceChildren();

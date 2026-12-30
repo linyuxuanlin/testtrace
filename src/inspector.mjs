@@ -146,7 +146,11 @@ function showRecord(el, ref, files) {
   const pre = make('pre');
   pre.tabIndex = 0;
   try {
-    const raw=originalEvidence(file.bytes,src);
+    // The local inspector retains whole indexed rows, even above the tool
+    // limit. For a truncated STDF record show only the span identified above.
+    const raw = byte
+      ? available > 0 ? originalEvidence(file.bytes, { ...src, length: available }) : ''
+      : src.raw;
     const range=byte && q?.source?.offset===src.offset?ptrResultRange(file.bytes,q):null;
     if(range&&raw){
       const groups=raw.split(' ');

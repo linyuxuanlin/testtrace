@@ -78,7 +78,8 @@ cd testtrace
 npm ci
 node bin/testtrace.mjs analyze input.stdf --format context
 node bin/testtrace.mjs compare a.stdf b.stdf --format md
-node bin/testtrace.mjs evidence input.stdf --offset 0 --length 6</pre
+node bin/testtrace.mjs analyze public/demo-serial.log --format context
+node bin/testtrace.mjs evidence public/demo-serial.log --source '{"kind":"line","charOffset":44,"charLength":99}'</pre
           >
           <p>
             Pass --format json for the full raw index and all observed events. Use --output NEW_FILE to save
@@ -92,6 +93,18 @@ node bin/testtrace.mjs evidence input.stdf --offset 0 --length 6</pre
             The server exposes <code>analyze_test_log</code>, <code>compare_test_runs</code> and
             <code>read_original_evidence</code>. Use only authorized local paths and share only the necessary
             evidence with a model you are authorized to use. No AI service is called by TestTrace.
+          </p>
+          <p>
+            Point the server path at your checkout. In the default context, copy the JSON after
+            <code>source=</code> into <code>read_original_evidence</code> with the same authorized absolute
+            input path. For comparisons use A for baseline and B for candidate. An example from the candidate
+            demo follows.
+          </p>
+          <pre>{"input":"/absolute/path/to/testtrace/public/demo-candidate.stdf","source":{"kind":"byte","offset":239,"length":53}}</pre>
+          <p>
+            Offsets start at zero. Each read takes 1 to 65,539 bytes for STDF or UTF-16 code units for
+            decoded text and CSV. Keep the file unchanged. Partial records show available and declared
+            sizes. Inspect unavailable or oversized spans locally.
           </p>
         </section>
         <p><a href="/">Back to workbench →</a></p>
