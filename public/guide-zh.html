@@ -61,14 +61,17 @@
         </section>
         <section id="cli">
           <h2>命令行</h2>
+          <p>使用 Node.js 22+ 和 npm。请从 <a href="https://github.com/linyuxuanlin/testtrace/releases">GitHub Releases</a> 获取 TestTrace 0.2.0 安装包，核对 SHA-256 后，在安装包所在目录用 POSIX shell 离线安装。以下合成示例可在同一终端的任意目录运行。</p>
           <pre>
-git clone https://github.com/linyuxuanlin/testtrace.git
-cd testtrace
-npm ci
-node bin/testtrace.mjs analyze input.stdf --format context
-node bin/testtrace.mjs compare a.stdf b.stdf --format md
-node bin/testtrace.mjs analyze public/demo-serial.log --format context
-node bin/testtrace.mjs evidence public/demo-serial.log --source '{"kind":"line","charOffset":44,"charLength":99}'</pre
+TT_HOME="$(pwd -P)/testtrace-local"
+mkdir "$TT_HOME" &amp;&amp; npm install --offline --ignore-scripts --no-audit --no-fund --prefix "$TT_HOME" ./testtrace-0.2.0.tgz
+TT="$TT_HOME/node_modules/.bin/testtrace"
+DEMO="$TT_HOME/node_modules/testtrace/public"
+"$TT" analyze "$DEMO/demo-candidate.stdf" --format context
+"$TT" evidence "$DEMO/demo-candidate.stdf" --source '{"kind":"byte","offset":239,"length":53}'
+"$TT" compare "$DEMO/demo-baseline.stdf" "$DEMO/demo-candidate.stdf" --format md
+"$TT" analyze "$DEMO/demo-serial.log" --format context
+"$TT" evidence "$DEMO/demo-serial.log" --source '{"kind":"line","charOffset":44,"charLength":99}'</pre
           >
           <p>
             使用 <code>--format json</code> 获取完整索引与全部事件。通过
@@ -77,18 +80,18 @@ node bin/testtrace.mjs evidence public/demo-serial.log --source '{"kind":"line",
         </section>
         <section id="mcp">
           <h2>本地 MCP</h2>
-          <pre>{"command":"node","args":["/absolute/path/to/testtrace/bin/mcp.mjs"]}</pre>
+          <pre>{"command":"node","args":["/absolute/path/to/testtrace-local/node_modules/testtrace/bin/mcp.mjs"]}</pre>
           <p>
             可用工具包括 <code>analyze_test_log</code>、<code>compare_test_runs</code> 和
             <code>read_original_evidence</code
             >。仅提供授权的本地路径，确认接收方获得授权后再分享必要的证据。TestTrace 不会调用 AI 服务。
           </p>
           <p>
-            请将服务端脚本路径替换为本地项目的绝对路径。从默认上下文的 <code>source=</code> 后复制 JSON 对象，
+            请将两处示例中的 <code>/absolute/path/to/testtrace-local</code> 替换为 <code>TT_HOME</code> 的绝对路径。从默认上下文的 <code>source=</code> 后复制 JSON 对象，
             连同原文件的授权绝对路径传给 <code>read_original_evidence</code>。对比时，A 使用基线文件，B 使用候选文件。
             以下示例读取候选样本中的一条记录。
           </p>
-          <pre>{"input":"/absolute/path/to/testtrace/public/demo-candidate.stdf","source":{"kind":"byte","offset":239,"length":53}}</pre>
+          <pre>{"input":"/absolute/path/to/testtrace-local/node_modules/testtrace/public/demo-candidate.stdf","source":{"kind":"byte","offset":239,"length":53}}</pre>
           <p>
             偏移量从零开始，每次读取 1 至 65,539 个单位。STDF 按字节计，文本和 CSV 按解码后的 UTF-16 码元计。
             请保持原文件不变。截断记录会标明实际可读长度和声明长度。缺少范围或超长时，请在本地核查原文件。

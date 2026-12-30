@@ -1,6 +1,6 @@
 {
   "name": "testtrace",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Local evidence-first ATE/STDF and serial log failure triage",
   "directories": {
     "doc": "docs",
@@ -22,6 +22,21 @@
   "engines": {
     "node": ">=22"
   },
+  "files": [
+    "bin/testtrace.mjs",
+    "bin/mcp.mjs",
+    "bin/local.mjs",
+    "src/core.mjs",
+    "src/evidence.mjs",
+    "src/stdf.mjs",
+    "src/text.mjs",
+    "public/demo-baseline.stdf",
+    "public/demo-candidate.stdf",
+    "public/demo-serial.log",
+    "public/demo-expected.json",
+    "README.md",
+    "LICENSE"
+  ],
   "bin": {
     "testtrace": "bin/testtrace.mjs",
     "testtrace-mcp": "bin/mcp.mjs"

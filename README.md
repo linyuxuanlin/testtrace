@@ -8,30 +8,53 @@ Evidence-first failure triage for ATE engineers. Analyze selected STDF V4 record
 
 ## Local CLI and MCP
 
-Requires Node.js 22+.
+### Install TestTrace 0.2.0 locally
+
+Use Node.js 22+ and npm. Get `testtrace-0.2.0.tgz` and `testtrace-0.2.0.tgz.sha256` from [GitHub Releases](https://github.com/linyuxuanlin/testtrace/releases) or pack them from source below. Use the npm tarball for installation. GitHub’s source archives contain the full project.
+
+In a writable directory containing both files, check the SHA-256 digest against a trusted copy. Continue only if the check passes. On Linux you can also use `sha256sum -c testtrace-0.2.0.tgz.sha256`.
 
 ```sh
-git clone https://github.com/linyuxuanlin/testtrace.git
-cd testtrace && npm ci
-node bin/testtrace.mjs analyze public/demo-candidate.stdf --format context
-node bin/testtrace.mjs compare public/demo-baseline.stdf public/demo-candidate.stdf --format md --output comparison.md
-node bin/testtrace.mjs evidence public/demo-candidate.stdf --source '{"kind":"byte","offset":239,"length":53}'
-node bin/testtrace.mjs analyze public/demo-serial.log --format context
-node bin/testtrace.mjs evidence public/demo-serial.log --source '{"kind":"line","charOffset":44,"charLength":99}'
+shasum -a 256 -c testtrace-0.2.0.tgz.sha256
 ```
 
-Use --format json for full record/line index, tests, attempts, anomaly events, diagnostics and summary groups. Context mode lists first/last evidence and explicitly says how many groups were omitted. Source files are not rewritten. Outputs never overwrite existing files.
+Install into a new directory in a POSIX shell. This installs only TestTrace, with no runtime dependencies, registry access, global setup or UI build.
 
-Use an absolute path to the intended checkout in the local MCP configuration. Replace the path below even when the client starts in the project directory.
+```sh
+TT_HOME="$(pwd -P)/testtrace-local"
+mkdir "$TT_HOME" && npm install --offline --ignore-scripts --no-audit --no-fund --prefix "$TT_HOME" ./testtrace-0.2.0.tgz
+TT="$TT_HOME/node_modules/.bin/testtrace"
+DEMO="$TT_HOME/node_modules/testtrace/public"
+```
+
+### Try the bundled synthetic data
+
+The paths above are absolute. Run these commands from any working directory in the same shell. In a new shell, set `TT_HOME` to the absolute install directory and repeat the `TT` and `DEMO` assignments.
+
+```sh
+"$TT" analyze "$DEMO/demo-candidate.stdf" --format context
+"$TT" evidence "$DEMO/demo-candidate.stdf" --source '{"kind":"byte","offset":239,"length":53}'
+"$TT" compare "$DEMO/demo-baseline.stdf" "$DEMO/demo-candidate.stdf" --format md
+"$TT" analyze "$DEMO/demo-serial.log" --format context
+"$TT" evidence "$DEMO/demo-serial.log" --source '{"kind":"line","charOffset":44,"charLength":99}'
+```
+
+The two evidence commands use the first `source=` in each context. Expect a PRR in hex for the candidate and the first ERROR line for the serial log. The serial example deliberately includes an unclassified line, so coverage is incomplete.
+
+Use `--format json` for full record/line index, tests, attempts, anomaly events, diagnostics and summary groups. Context mode lists first/last evidence and explicitly says how many groups were omitted. Source files are not rewritten. Use `--output NEW_FILE` to save a report without overwriting an existing file.
+
+### Configure local MCP
+
+Use stdio with Node.js 22+ on the client's PATH. Replace `/absolute/path/to/testtrace-local` in both examples with the actual value of `TT_HOME`. MCP clients may start in any directory and may not expand shell variables. You can also launch `"$TT_HOME/node_modules/.bin/testtrace-mcp"` directly.
 
 ```json
-{"command":"node","args":["/absolute/path/to/testtrace/bin/mcp.mjs"]}
+{"command":"node","args":["/absolute/path/to/testtrace-local/node_modules/testtrace/bin/mcp.mjs"]}
 ```
 
 Call `analyze_test_log` with an authorized absolute `input` path. The default context includes `source=` beside representative observations and diagnostics. Copy the JSON object after that marker unchanged into `read_original_evidence`. For example, the first PRR in the candidate context takes these arguments.
 
 ```json
-{"input":"/absolute/path/to/testtrace/public/demo-candidate.stdf","source":{"kind":"byte","offset":239,"length":53}}
+{"input":"/absolute/path/to/testtrace-local/node_modules/testtrace/public/demo-candidate.stdf","source":{"kind":"byte","offset":239,"length":53}}
 ```
 
 - Keep the original file unchanged. In `compare_test_runs`, use the baseline path for A and the candidate path for B, even if the names match. References carry no path or file identity. The user decides which evidence may reach an AI client.
@@ -68,11 +91,23 @@ Call `analyze_test_log` with an authorized absolute `input` path. The default co
 
 See [format notes](https://testtrace.wiki-power.com/formats) for full scope. No cross-unit conversion, Cpk or statistical inference.
 
-## Reproducible synthetic verification
+## Pack and verify from source
 
-Original synthetic fixture in tests/fixture.mjs generates public/demo-baseline.stdf, demo-candidate.stdf, demo-serial.log and demo-expected.json. Baseline 28 test records, 28 device attempts, two interleaved sites and six test IDs. Candidate includes **107 expected event observations** across 24 explicitly injected high-limit failing attempts and four other test-state scenarios. All 107 observed events match ground truth exactly in both endians, including flags, device ID and test key. Synthetic serial example includes 73 expected events across 24 explicit errors/failures and one separate warning; all 73 match. Neither fixture is production data. Multiple events can refer to one test or part; event count is not failing-device count.
+From the root of the 0.2.0 source tree, run the following with Node.js 22+ and npm. Packing needs no dependency install. For byte comparisons, use Node.js 22.22.1 and npm 10.9.4 with unchanged file contents and executable bits.
 
-npm test and npm run build. Tests cover record boundaries, byte order, exact expected event sets, cross-site correlation, default limits, partial FTR and vendor record index, CSV quoting/malformed input, context budget, incompatible or missing comparisons, CLI/MCP. Commercial device or tester validation is not claimed.
+```sh
+mkdir -p reports
+npm pack --offline --ignore-scripts --pack-destination reports
+(cd reports && shasum -a 256 testtrace-0.2.0.tgz > testtrace-0.2.0.tgz.sha256)
+```
+
+The tarball contains the two commands, their shared modules, the `testtrace` and `testtrace/stdf` exports, synthetic data, README, license and package metadata. The UI and tests stay in the source tree. You can also run `node bin/testtrace.mjs --help` or `node bin/mcp.mjs` directly from source.
+
+### Reproducible synthetic verification
+
+The source generator `tests/fixture.mjs` creates all four bundled files in `public/` from original synthetic values. They are `demo-baseline.stdf`, `demo-candidate.stdf`, `demo-serial.log` and the injected ground truth in `demo-expected.json`. Baseline 28 test records, 28 device attempts, two interleaved sites and six test IDs. Candidate includes **107 expected event observations** across 24 explicitly injected high-limit failing attempts and four other test-state scenarios. All 107 observed events match ground truth exactly in both endians, including flags, device ID and test key. Synthetic serial example includes 73 expected events across 24 explicit errors/failures and one separate warning; all 73 match. Neither fixture is production data. Multiple events can refer to one test or part; event count is not failing-device count.
+
+Run `npm test` from source for the engine and offline package checks. Only UI development and `npm run build` require the dev dependencies installed by `npm ci`. Tests cover record boundaries, byte order, exact expected event sets, cross-site correlation, default limits, partial FTR and vendor record index, CSV quoting/malformed input, context budget, incompatible or missing comparisons, CLI/MCP. Commercial device or tester validation is not claimed.
 
 ## Research and source
 

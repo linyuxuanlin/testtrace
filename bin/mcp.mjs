@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 import readline from 'node:readline';import path from 'node:path';
+import {createRequire} from 'node:module';
 import {analyzeLocal,compareLocal,evidenceLocal,contextPack,comparisonContext} from './local.mjs';
 import {sourceSchema} from '../src/evidence.mjs';
 
+const {name,version}=createRequire(import.meta.url)('../package.json');
 const file={type:'string',description:'Absolute path to a user-authorized local file'};
 const schema=(properties,required)=>({type:'object',properties,required,additionalProperties:false});
 const tools=[
@@ -25,7 +27,7 @@ const tools=[
 const reply=(id,result,error)=>{if(id!==undefined)process.stdout.write(JSON.stringify({jsonrpc:'2.0',id,...(error?{error}:{result})})+'\n')};
 const absolute=p=>{if(typeof p!=='string'||!path.isAbsolute(p))throw Error('Absolute local path required.');return p};
 for await(const line of readline.createInterface({input:process.stdin,crlfDelay:Infinity})){
- let m;try{if(line.length>1024*1024)throw Error('Request too large');m=JSON.parse(line);if(m.method==='initialize')reply(m.id,{protocolVersion:m.params?.protocolVersion||'2025-06-18',capabilities:{tools:{}},serverInfo:{name:'testtrace',version:'0.1.0'}});else if(m.method==='ping')reply(m.id,{});else if(m.method==='tools/list')reply(m.id,{tools});
+ let m;try{if(line.length>1024*1024)throw Error('Request too large');m=JSON.parse(line);if(m.method==='initialize')reply(m.id,{protocolVersion:m.params?.protocolVersion||'2025-06-18',capabilities:{tools:{}},serverInfo:{name,version}});else if(m.method==='ping')reply(m.id,{});else if(m.method==='tools/list')reply(m.id,{tools});
  else if(m.method==='tools/call'){try{const a=m.params.arguments||{};let content;
  if(m.params.name==='analyze_test_log'){const r=await analyzeLocal(absolute(a.input),a.format||'auto');content=a.output==='full'?JSON.stringify(r):contextPack(r)}
  else if(m.params.name==='compare_test_runs'){const r=await compareLocal(absolute(a.baseline),absolute(a.candidate));content=a.output==='full'?JSON.stringify(r):comparisonContext(r.comparison)}

@@ -72,14 +72,17 @@
         </section>
         <section id="cli">
           <h2>Command line</h2>
+          <p>Use Node.js 22+ and npm. Get the TestTrace 0.2.0 npm tarball from <a href="https://github.com/linyuxuanlin/testtrace/releases">GitHub Releases</a>. Verify its SHA-256, then install offline in a POSIX shell from the directory containing it. Run the synthetic examples from any directory in that shell.</p>
           <pre>
-git clone https://github.com/linyuxuanlin/testtrace.git
-cd testtrace
-npm ci
-node bin/testtrace.mjs analyze input.stdf --format context
-node bin/testtrace.mjs compare a.stdf b.stdf --format md
-node bin/testtrace.mjs analyze public/demo-serial.log --format context
-node bin/testtrace.mjs evidence public/demo-serial.log --source '{"kind":"line","charOffset":44,"charLength":99}'</pre
+TT_HOME="$(pwd -P)/testtrace-local"
+mkdir "$TT_HOME" &amp;&amp; npm install --offline --ignore-scripts --no-audit --no-fund --prefix "$TT_HOME" ./testtrace-0.2.0.tgz
+TT="$TT_HOME/node_modules/.bin/testtrace"
+DEMO="$TT_HOME/node_modules/testtrace/public"
+"$TT" analyze "$DEMO/demo-candidate.stdf" --format context
+"$TT" evidence "$DEMO/demo-candidate.stdf" --source '{"kind":"byte","offset":239,"length":53}'
+"$TT" compare "$DEMO/demo-baseline.stdf" "$DEMO/demo-candidate.stdf" --format md
+"$TT" analyze "$DEMO/demo-serial.log" --format context
+"$TT" evidence "$DEMO/demo-serial.log" --source '{"kind":"line","charOffset":44,"charLength":99}'</pre
           >
           <p>
             Pass --format json for the full raw index and all observed events. Use --output NEW_FILE to save
@@ -88,19 +91,19 @@ node bin/testtrace.mjs evidence public/demo-serial.log --source '{"kind":"line",
         </section>
         <section id="mcp">
           <h2>Local MCP</h2>
-          <pre>{"command":"node","args":["/absolute/path/to/testtrace/bin/mcp.mjs"]}</pre>
+          <pre>{"command":"node","args":["/absolute/path/to/testtrace-local/node_modules/testtrace/bin/mcp.mjs"]}</pre>
           <p>
             The server exposes <code>analyze_test_log</code>, <code>compare_test_runs</code> and
             <code>read_original_evidence</code>. Use only authorized local paths and share only the necessary
             evidence with a model you are authorized to use. No AI service is called by TestTrace.
           </p>
           <p>
-            Point the server path at your checkout. In the default context, copy the JSON after
+            Replace <code>/absolute/path/to/testtrace-local</code> in both examples with the absolute value of <code>TT_HOME</code>. In the default context, copy the JSON after
             <code>source=</code> into <code>read_original_evidence</code> with the same authorized absolute
             input path. For comparisons use A for baseline and B for candidate. An example from the candidate
             demo follows.
           </p>
-          <pre>{"input":"/absolute/path/to/testtrace/public/demo-candidate.stdf","source":{"kind":"byte","offset":239,"length":53}}</pre>
+          <pre>{"input":"/absolute/path/to/testtrace-local/node_modules/testtrace/public/demo-candidate.stdf","source":{"kind":"byte","offset":239,"length":53}}</pre>
           <p>
             Offsets start at zero. Each read takes 1 to 65,539 bytes for STDF or UTF-16 code units for
             decoded text and CSV. Keep the file unchanged. Partial records show available and declared
